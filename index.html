@@ -40,6 +40,10 @@ td button{border:0;background:none;color:#0969da;font:inherit;text-decoration:un
 .pager{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}
 .pager span:last-child{display:flex;gap:8px;align-items:center}
 @media(prefers-color-scheme:dark){table,td{background:#1e1e1e;color:#e8e8e8}th{background:#2b2b2b;color:#e8e8e8}td button{color:#7cb8e8}}
+dialog{margin:auto;padding:0;border:0;background:transparent;color:var(--text);width:min(520px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog .grid{grid-template-columns:1fr}
+.note{font-size:13px;background:#fff8c5;color:#4d3800;border:1px solid #d4a72c;border-radius:4px;padding:8px 12px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 </style>
@@ -47,6 +51,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
 <body>
 <header class="top"><div><span><b>Roza Gift Corner &amp; Electric</b><small>RGCE SparkDesk</small></span><button class="btn" id="out" hidden><i class="fas fa-right-from-bracket"></i> Sign out</button></div></header>
 <main>
+<div class="note"><i class="fas fa-circle-info"></i> <b>This is not the main site.</b> It is a sub site only for adding and editing customers on the server via Android.</div>
 <div id="status" role="status">Loading…</div>
 <form class="panel" id="in" hidden>
   <div class="ph"><i class="fas fa-lock"></i>Sign in</div>
@@ -76,6 +81,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
     <div class="pager"><span id="info"></span><span><button type="button" class="btn" id="prev">Previous</button><span id="pg"></span><button type="button" class="btn" id="next">Next</button></span></div></div>
   </section>
 </div>
+<dialog id="dlg" aria-labelledby="title"></dialog>
 <footer>© Roza Gift Corner &amp; Electric. Powered by Farhan Tanzid Shiyam</footer>
 </main>
 <script type="module">
@@ -123,7 +129,14 @@ function row(c,i){
   const due=+c.due||0,paid=+c.paid||0,cur=Math.max(0,due-paid);
   return {c,sl:i+1,name:c.name||'',address:c.address||'',source:c.source||'',due,paid,cur,status:!due&&!paid?'Hidden Due':cur>0?(paid?'Partial Paid':'Due'):'Paid'};
 }
-function edit(c){editId=c.id;FIELDS.forEach(k=>fill(k,c[k]||''));$('title').textContent='Edit Customer';$('f').scrollIntoView()}
+/* the same form opens as a popup for editing; a half-typed new entry is kept and put back */
+let draft=null;
+const gap=document.createElement('div');
+function edit(c){
+  draft=FIELDS.map(val);editId=c.id;
+  FIELDS.forEach(k=>fill(k,c[k]||''));$('title').textContent='Edit Customer';
+  gap.style.height=form.offsetHeight+'px';form.replaceWith(gap);$('dlg').append(form);$('dlg').showModal();
+}
 function render(){
   const q=$('q').value.trim().toLowerCase();
   /* SL is the position in the full register, as in the main app, so searching does not renumber */
@@ -146,7 +159,17 @@ $('prev').onclick=()=>{page--;render()};
 $('next').onclick=()=>{page++;render()};
 $('head').onclick=e=>{const k=e.target.dataset.s;if(!k)return;dir=k===sortBy?-dir:1;sortBy=k;page=1;render()};
 
-function reset(){editId=null;$('f').reset();DD.forEach(sync);$('title').textContent='Add New Customer'}
+const form=$('f');
+function reset(){
+  const wasEdit=editId!==null;
+  editId=null;form.reset();$('title').textContent='Add New Customer';
+  if(wasEdit){
+    $('dlg').close();gap.replaceWith(form);
+    draft.forEach((v,i)=>{if(v)fill(FIELDS[i],v)});
+  }
+  DD.forEach(sync);
+}
+$('dlg').addEventListener('close',()=>{if(editId!==null)reset()});
 
 /* one transaction per entry: only that customer changes, nothing else is overwritten */
 async function flush(){
