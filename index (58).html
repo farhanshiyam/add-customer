@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f5c4d">
+<title>RGCE Add Customer</title>
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#14211e;--mut:#5d6b67;--line:#ccd6d3;--ac:#0f5c4d;--on:#fff;--bad:#b3261e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#101614;--card:#18211e;--ink:#e8efec;--mut:#9aaaa5;--line:#31403b;--ac:#5cc7ab;--on:#07211b;--bad:#ffb4ab;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:20px;margin:6px 0}
+label{display:block;margin:12px 0 4px;font-size:14px;color:var(--mut)}
+input,select,textarea{width:100%;padding:12px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
+button{font:inherit;padding:12px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.p{width:100%;margin-top:14px;background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}
+#status{font-size:14px;color:var(--mut);margin:4px 0}
+#status.bad{color:var(--bad)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row small{display:block;color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:13px;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title">Add customer</h1><button id="out" hidden>Sign out</button></header>
+<div id="status" role="status">Loading…</div>
+<form id="in" hidden>
+  <label for="email">Email</label><input id="email" type="email" required autocomplete="username" autocapitalize="none">
+  <label for="pass">Password</label><input id="pass" type="password" required autocomplete="current-password">
+  <button class="p">Sign in</button>
+  <button type="button" id="reset" style="width:100%;margin-top:8px">Set or forgot password</button>
+</form>
+<div id="app" hidden>
+  <form id="f" autocomplete="off">
+    <label for="name">Name</label><input id="name" required autocapitalize="words">
+    <label for="phone">Phone</label><input id="phone" type="tel" inputmode="tel">
+    <label for="address">Address</label><input id="address" list="al"><datalist id="al"></datalist>
+    <label for="source">Source</label><input id="source" list="sl"><datalist id="sl"><option>1<option>2<option>3<option>4<option>5<option>6</datalist>
+    <label for="note">Note</label><textarea id="note" rows="2"></textarea>
+    <button class="p" id="save">Save customer</button>
+    <button type="button" id="cancel" hidden style="width:100%;margin-top:8px">Cancel edit</button>
+  </form>
+  <label for="q">Find a customer to edit</label><input id="q" type="search" placeholder="Name, phone or address">
+  <div id="list"></div>
+</div>
+<footer>Powered by Farhan Tanzid Shiyam</footer>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {getFirestore,doc,onSnapshot,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app=initializeApp({apiKey:"AIzaSyCZOUCY2_19d6g5pnuVmEi1prfc-wBeN9w",authDomain:"rgce-sparkdesk-2.firebaseapp.com",projectId:"rgce-sparkdesk-2",storageBucket:"rgce-sparkdesk-2.firebasestorage.app",messagingSenderId:"1057222039031",appId:"1:1057222039031:web:f82f411076a579b905caf2"},'entry');
+const auth=getAuth(app),db=getFirestore(app);
+const OWNER='rdhIW68BCxXlQ28Gi1IdHJTjaxt2';
+const SHEET_URL="https://script.google.com/macros/s/AKfycbw_7U4RMPHBxJIDxayIjzSwDT5tIJbFRVW1Uzx8qmkbKTxEOfu39Mptw1c-FFqhrUkAPg/exec";
+const SHEET_ID="1LA-AbQ24BmmTqOk9We4zTC_RdsgX4oZCct-_nu8b1j8";
+const QK='rgce_entry_queue',SK='rgce_entry_sheet';
+const $=id=>document.getElementById(id);
+const FIELDS=['name','phone','address','source','note'];
+let list=[],editId=null,busy=false,loaded=false,unsub=null;
+
+const say=(t,bad)=>{$('status').textContent=t;$('status').className=bad?'bad':''};
+const queue=()=>{try{return JSON.parse(localStorage.getItem(QK))||[]}catch(e){return[]}};
+const setQueue=q=>localStorage.setItem(QK,JSON.stringify(q));
+const title=s=>(s||'').replace(/\w\S*/g,t=>t[0].toUpperCase()+t.slice(1).toLowerCase());
+const today=()=>new Date().toLocaleDateString('en-GB');
+const digits=s=>String(s||'').replace(/\D/g,'').slice(-11);
+const ref=()=>doc(db,'shops',OWNER);
+
+/* saved list plus entries still waiting on this phone */
+function view(){
+  const m=new Map(list.map(c=>[c.id,c]));
+  queue().forEach(o=>m.set(o.id,{...m.get(o.id),...o.data,id:o.id,wait:true}));
+  return [...m.values()];
+}
+
+function render(){
+  const all=view(),q=$('q').value.trim().toLowerCase();
+  $('al').replaceChildren(...[...new Set(all.map(c=>c.address).filter(Boolean))].sort().map(a=>new Option(a,a)));
+  const hit=all.filter(c=>!q||[c.name,c.phone,c.address].join(' ').toLowerCase().includes(q)).reverse().slice(0,30);
+  $('list').replaceChildren(...hit.map(c=>{
+    const r=document.createElement('div'),t=document.createElement('div'),s=document.createElement('small'),b=document.createElement('button');
+    r.className='row';t.textContent=c.name||'Unnamed';
+    s.textContent=[c.phone,c.address,c.wait?'Waiting to upload':''].filter(Boolean).join(', ');
+    t.append(s);b.textContent='Edit';
+    b.onclick=()=>{editId=c.id;FIELDS.forEach(k=>$(k).value=c[k]||'');$('title').textContent='Edit customer';$('cancel').hidden=false;scrollTo(0,0)};
+    r.append(t,b);return r;
+  }));
+}
+
+function reset(){editId=null;$('f').reset();$('title').textContent='Add customer';$('cancel').hidden=true}
+
+/* one transaction per entry: only that customer changes, nothing else is overwritten */
+async function flush(){
+  if(busy||!loaded||!navigator.onLine||!auth.currentUser)return;
+  busy=true;
+  try{
+    let op;
+    while((op=queue()[0])){
+      say('Saving to server…');
+      await runTransaction(db,async tx=>{
+        const snap=await tx.get(ref());
+        if(!snap.exists())throw new Error('Shop data not found');
+        const arr=[...(snap.data().customers||[])];
+        const i=arr.findIndex(c=>c.id===op.id);
+        if(i>=0)arr[i]={...arr[i],...op.data,modifiedAt:op.at};
+        else if(op.isNew)arr.push({id:op.id,dateAdded:op.date,due:0,paid:0,transactionHistory:[],...op.data,modifiedAt:op.at});
+        else return;   /* deleted elsewhere: do not bring it back */
+        tx.set(ref(),{customers:arr,customerCount:arr.length,updatedAt:serverTimestamp(),lastWriter:{id:'ENTRY',name:'Add Customer (Android)',at:Date.now()}},{merge:true});
+      });
+      setQueue(queue().filter(o=>!(o.id===op.id&&o.at===op.at)));
+      localStorage.setItem(SK,'1');
+    }
+    await sheet();
+  }catch(e){say('Not uploaded yet: '+e.message+'. It is kept on this phone.',true)}
+  busy=false;render();
+  if(queue().length&&navigator.onLine)setTimeout(flush,15000);
+}
+
+/* same row format as the main app */
+async function sheet(){
+  if(!localStorage.getItem(SK)){say('Server connected');return}
+  say('Saved to server. Updating Google Sheet…');
+  try{
+    const snap=await runTransaction(db,tx=>tx.get(ref()));
+    const data=(snap.data().customers||[]).map((c,i)=>{
+      const due=+c.due||0,paid=+c.paid||0,cur=Math.max(0,due-paid);
+      return {ID:c.id||'CUST-'+(i+1),Date:c.dateAdded||today(),Name:title(c.name)||'Unnamed',Phone:c.phone||'N/A',Address:title(c.address)||'N/A',Due:due,Paid:paid,'Current Due':cur,
+        Status:!due&&!paid?'Hidden Due':cur>0?(paid?'Partial Paid':'Due'):'Paid',Source:c.source||'N/A',Notes:(c.note||'').substring(0,200),'Last Sync':new Date().toLocaleString('en-GB')};
+    });
+    const res=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'updateSheet',spreadsheetId:SHEET_ID,sheetName:'Sheet1',data,idToken:await auth.currentUser.getIdToken()})});
+    const j=await res.json();
+    if(!j.success)throw new Error(j.error||'Sheet update failed');
+    localStorage.removeItem(SK);say('Saved to server and Google Sheet');
+  }catch(e){say('Saved to server. Sheet not updated: '+e.message,true)}
+}
+
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const data={};FIELDS.forEach(k=>data[k]=$(k).value.trim());
+  data.name=title(data.name);
+  if(!data.name)return say('Enter the customer name.',true);
+  const p=digits(data.phone);
+  const dup=p&&view().find(c=>c.id!==editId&&digits(c.phone)===p);
+  if(dup&&!confirm('This phone number belongs to '+dup.name+'. Save anyway?'))return;
+  const id=editId||Date.now().toString().slice(-10)+Math.floor(Math.random()*1000);
+  const q=queue(),old=q.find(o=>o.id===id);
+  setQueue([...q.filter(o=>o.id!==id),{id,data,isNew:!editId||!!(old&&old.isNew),date:(old&&old.date)||today(),at:Date.now()}]);
+  reset();render();
+  say(navigator.onLine?'Saving…':'No internet. Kept on this phone, uploads when online.');
+  flush();
+};
+$('cancel').onclick=reset;
+$('q').oninput=render;
+$('in').onsubmit=e=>{
+  e.preventDefault();say('Signing in…');
+  signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value)
+    .then(()=>$('pass').value='')
+    .catch(x=>say(x.code==='auth/invalid-credential'?'Wrong email or password.':'Sign-in failed: '+x.code,true));
+};
+$('reset').onclick=()=>{
+  const m=$('email').value.trim();
+  if(!m)return say('Type your email first.',true);
+  sendPasswordResetEmail(auth,m).then(()=>say('If this email is registered, a password link has been sent. Check inbox and spam.'))
+    .catch(x=>say('Could not send: '+x.code,true));
+};
+$('out').onclick=()=>signOut(auth);
+addEventListener('online',flush);
+
+onAuthStateChanged(auth,u=>{
+  if(unsub){unsub();unsub=null}
+  loaded=false;list=[];
+  if(u&&u.uid!==OWNER){signOut(auth).then(()=>say('This account is not allowed.',true));return}
+  $('app').hidden=$('out').hidden=!u;$('in').hidden=!!u;
+  if(!u){reset();return say('Sign in with the shop owner account.')}
+  say('Loading customers…');
+  unsub=onSnapshot(ref(),s=>{
+    list=(s.data()&&s.data().customers)||[];
+    const first=!loaded;loaded=true;render();
+    if(first){say('Server connected');flush()}
+  },e=>say('Could not load: '+e.message,true));
+});
+</script>
+</body>
+</html>
