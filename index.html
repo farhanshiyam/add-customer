@@ -5,49 +5,70 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f5c4d">
 <title>RGCE Add Customer</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
-:root{--bg:#f3f6f5;--card:#fff;--ink:#14211e;--mut:#5d6b67;--line:#ccd6d3;--ac:#0f5c4d;--on:#fff;--bad:#b3261e;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#101614;--card:#18211e;--ink:#e8efec;--mut:#9aaaa5;--line:#31403b;--ac:#5cc7ab;--on:#07211b;--bad:#ffb4ab;color-scheme:dark}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
-main{max-width:520px;margin:auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px}
-h1{font-size:20px;margin:6px 0}
-label{display:block;margin:12px 0 4px;font-size:14px;color:var(--mut)}
-input,select,textarea{width:100%;padding:12px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
-button{font:inherit;padding:12px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-button.p{width:100%;margin-top:14px;background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}
-#status{font-size:14px;color:var(--mut);margin:4px 0}
-#status.bad{color:var(--bad)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.row small{display:block;color:var(--mut)}
-footer{text-align:center;color:var(--mut);font-size:13px;margin-top:24px}
+:root{--bg:#f4f5f7;--panel:#fff;--alt:#f6f8fa;--border:#d0d7de;--strong:#9ca3af;--text:#1f2328;--muted:#57606a;--primary:#1f4e79;--danger:#cf222e;--input:#fff;--focus:#0969da;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#14181f;--panel:#1a1e26;--alt:#20252d;--border:#2b3038;--strong:#434a54;--text:#e6edf3;--muted:#9ca7b3;--primary:#4a90c4;--danger:#e57373;--input:#14181f;--focus:#7cb8e8;color-scheme:dark}}
+*{margin:0;padding:0;box-sizing:border-box}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif}
+.top{background:var(--panel);border-bottom:3px solid var(--primary);padding:10px 14px}
+.top div{max-width:720px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top b{display:block;font-size:15px;color:var(--primary)}.top small{color:var(--muted)}
+main{max-width:720px;margin:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(31,35,40,.06)}
+.ph{background:var(--alt);border-bottom:1px solid var(--border);padding:12px 16px;font-size:14px;font-weight:700}
+.ph i{color:var(--primary);margin-right:6px}
+.pb{padding:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g{display:flex;flex-direction:column;gap:4px;min-width:0}.full{grid-column:1/-1}
+label{font-size:13px;font-weight:600}label em{color:var(--danger);font-style:normal}
+input,select,textarea{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--strong);border-radius:4px;font-size:14px;font-family:inherit;background:var(--input);color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(9,105,218,.15)}
+textarea{resize:vertical;min-height:60px}
+.actions{display:flex;justify-content:flex-end;gap:10px;grid-column:1/-1;margin-top:4px}
+.btn{padding:9px 16px;font-size:13px;font-weight:600;font-family:inherit;border:1px solid var(--border);border-radius:4px;background:var(--alt);color:var(--text);cursor:pointer}
+.btn.p{background:var(--primary);border-color:var(--primary);color:#fff}
+#status{font-size:13px;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:4px;padding:8px 12px}
+#status.bad{color:var(--danger);border-left-color:var(--danger)}
+#list{margin-top:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-weight:600}
+.row small{display:block;color:var(--muted);font-weight:400}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<header class="top"><div><span><b>Roza Gift Corner &amp; Electric</b><small>RGCE SparkDesk</small></span><button class="btn" id="out" hidden><i class="fas fa-right-from-bracket"></i> Sign out</button></div></header>
 <main>
-<header><h1 id="title">Add customer</h1><button id="out" hidden>Sign out</button></header>
 <div id="status" role="status">Loading…</div>
-<form id="in" hidden>
-  <label for="email">Email</label><input id="email" type="email" required autocomplete="username" autocapitalize="none">
-  <label for="pass">Password</label><input id="pass" type="password" required autocomplete="current-password">
-  <button class="p">Sign in</button>
-  <button type="button" id="reset" style="width:100%;margin-top:8px">Set or forgot password</button>
+<form class="panel" id="in" hidden>
+  <div class="ph"><i class="fas fa-lock"></i>Sign in</div>
+  <div class="pb grid">
+    <div class="g full"><label for="email">Email</label><input id="email" type="email" required autocomplete="username" autocapitalize="none"></div>
+    <div class="g full"><label for="pass">Password</label><input id="pass" type="password" required autocomplete="current-password"></div>
+    <div class="actions"><button type="button" class="btn" id="reset">Set or forgot password</button><button class="btn p">Sign in</button></div>
+  </div>
 </form>
-<div id="app" hidden>
-  <form id="f" autocomplete="off">
-    <label for="name">Name</label><input id="name" required autocapitalize="words">
-    <label for="phone">Phone</label><input id="phone" type="tel" inputmode="tel">
-    <label for="address">Address</label><input id="address" list="al"><datalist id="al"></datalist>
-    <label for="source">Source</label><input id="source" list="sl"><datalist id="sl"><option>1<option>2<option>3<option>4<option>5<option>6</datalist>
-    <label for="note">Note</label><textarea id="note" rows="2"></textarea>
-    <button class="p" id="save">Save customer</button>
-    <button type="button" id="cancel" hidden style="width:100%;margin-top:8px">Cancel edit</button>
+<div id="app" hidden style="display:flex;flex-direction:column;gap:12px">
+  <form class="panel" id="f" autocomplete="off">
+    <div class="ph"><i class="fas fa-user-plus"></i><span id="title">Add New Customer</span></div>
+    <div class="pb grid">
+      <div class="g"><label for="name">Customer Name <em>*</em></label><input id="name" required autocapitalize="words"></div>
+      <div class="g"><label for="phone">Phone Number</label><input id="phone" type="tel" inputmode="tel"></div>
+      <div class="g"><label for="address">Address</label><select id="address"><option value="">— Select —</option><option>Kh P</option><option>Naohata Mor</option><option>Chowmashiya</option><option>Bagdhana</option><option>Fulbari</option><option>Mohadevpur, Naogaon</option><option>Naogaon</option><option>D. Kh P</option><option>Ranipukur</option><option>Shikarpur</option><option>Palpara</option><option>Saraswatipur</option><option>Rishipara</option><option>Naripara, Kh P</option><option>Jalalpur</option><option>Sardarpara, Kh P</option><option>Dewanpara, Kh P</option><option>Sharuppur</option><option>Kumirpukur</option><option>Sonapur</option><option>Lolobolo</option><option>Vimpur</option><option>Munshipara, Kh P</option><option>Khalishakuri, Kh P</option><option>Other</option></select></div>
+      <div class="g" id="addressBox" hidden><label for="addressOther">Custom Address</label><input id="addressOther"></div>
+      <div class="g"><label for="source">Source</label><select id="source"><option value="">— Select —</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>Other</option></select></div>
+      <div class="g" id="sourceBox" hidden><label for="sourceOther">Custom Source</label><input id="sourceOther"></div>
+      <div class="g full"><label for="note">Notes</label><textarea id="note" rows="2"></textarea></div>
+      <div class="actions"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn p">Save Customer</button></div>
+    </div>
   </form>
-  <label for="q">Find a customer to edit</label><input id="q" type="search" placeholder="Name, phone or address">
-  <div id="list"></div>
+  <section class="panel">
+    <div class="ph"><i class="fas fa-users"></i>Customer Register</div>
+    <div class="pb"><input id="q" type="search" aria-label="Find a customer" placeholder="Search name, phone or address"><div id="list"></div></div>
+  </section>
 </div>
-<footer>Powered by Farhan Tanzid Shiyam</footer>
+<footer>© Roza Gift Corner &amp; Electric. Powered by Farhan Tanzid Shiyam</footer>
 </main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -71,6 +92,15 @@ const title=s=>(s||'').replace(/\w\S*/g,t=>t[0].toUpperCase()+t.slice(1).toLower
 const today=()=>new Date().toLocaleDateString('en-GB');
 const digits=s=>String(s||'').replace(/\D/g,'').slice(-11);
 const ref=()=>doc(db,'shops',OWNER);
+const DD=['address','source'];
+const sync=k=>$(k+'Box').hidden=$(k).value!=='Other';
+const val=k=>(DD.includes(k)&&$(k).value==='Other'?$(k+'Other'):$(k)).value.trim();
+function fill(k,v){
+  if(!DD.includes(k)){$(k).value=v;return}
+  const known=[...$(k).options].some(o=>o.value===v&&v!=='Other');
+  $(k).value=known?v:'Other';$(k+'Other').value=known?'':v;sync(k);
+}
+DD.forEach(k=>$(k).onchange=()=>sync(k));
 
 /* saved list plus entries still waiting on this phone */
 function view(){
@@ -81,19 +111,18 @@ function view(){
 
 function render(){
   const all=view(),q=$('q').value.trim().toLowerCase();
-  $('al').replaceChildren(...[...new Set(all.map(c=>c.address).filter(Boolean))].sort().map(a=>new Option(a,a)));
   const hit=all.filter(c=>!q||[c.name,c.phone,c.address].join(' ').toLowerCase().includes(q)).reverse().slice(0,30);
   $('list').replaceChildren(...hit.map(c=>{
     const r=document.createElement('div'),t=document.createElement('div'),s=document.createElement('small'),b=document.createElement('button');
     r.className='row';t.textContent=c.name||'Unnamed';
     s.textContent=[c.phone,c.address,c.wait?'Waiting to upload':''].filter(Boolean).join(', ');
-    t.append(s);b.textContent='Edit';
-    b.onclick=()=>{editId=c.id;FIELDS.forEach(k=>$(k).value=c[k]||'');$('title').textContent='Edit customer';$('cancel').hidden=false;scrollTo(0,0)};
+    t.append(s);b.type='button';b.className='btn';b.textContent='Edit';
+    b.onclick=()=>{editId=c.id;FIELDS.forEach(k=>fill(k,c[k]||''));$('title').textContent='Edit Customer';$('f').scrollIntoView()};
     r.append(t,b);return r;
   }));
 }
 
-function reset(){editId=null;$('f').reset();$('title').textContent='Add customer';$('cancel').hidden=true}
+function reset(){editId=null;$('f').reset();DD.forEach(sync);$('title').textContent='Add New Customer'}
 
 /* one transaction per entry: only that customer changes, nothing else is overwritten */
 async function flush(){
@@ -142,7 +171,7 @@ async function sheet(){
 
 $('f').onsubmit=e=>{
   e.preventDefault();
-  const data={};FIELDS.forEach(k=>data[k]=$(k).value.trim());
+  const data={};FIELDS.forEach(k=>data[k]=val(k));
   data.name=title(data.name);
   if(!data.name)return say('Enter the customer name.',true);
   const p=digits(data.phone);
