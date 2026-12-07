@@ -61,17 +61,8 @@ html:not(.can-install) #install{display:none}html:not(.can-install) #out{margin-
 #app>[data-view]{display:none}
 #app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=bak]>[data-view=bak]{display:block}
 textarea[readonly]{background:var(--alt);color:var(--muted)}
-.login{width:100%;max-width:380px;margin:12px auto;padding:24px 22px;border-radius:14px;box-shadow:0 10px 30px rgba(15,35,60,.12);display:flex;flex-direction:column;gap:8px;animation:rise .35s ease}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}}
-.login img{width:210px;max-width:100%;margin:0 auto 6px;background:#fff;border-radius:8px;padding:6px}
-.login h1{font-size:20px;text-align:center}.login p{text-align:center;color:var(--muted);font-size:13px;margin-bottom:8px}
-.field{position:relative}.field>i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
-.login .field input{padding-left:40px;padding-right:44px;min-height:48px;border-radius:9px;transition:border-color .2s,box-shadow .2s}
-#eye{position:absolute;right:2px;top:2px;bottom:2px;width:42px;border:0;background:none;color:var(--muted);cursor:pointer}
-#signBtn{min-height:48px;margin-top:10px;border-radius:9px;font-size:15px;transition:opacity .2s,transform .1s}
-#signBtn:active{transform:scale(.98)}#signBtn:disabled{opacity:.65}
-.link{border:0;background:none;color:var(--focus);font:inherit;font-size:13px;padding:8px;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.login{animation:none}}
+#eye{position:absolute;right:2px;top:2px;bottom:2px;width:40px;border:0;background:none;color:var(--muted);cursor:pointer}
+#signBtn:disabled{opacity:.65}
 td .edit{display:inline-flex;align-items:center;gap:6px;border:0;background:none;cursor:pointer;font-family:inherit;font-size:11pt;color:#2b579a;text-decoration:underline;padding:2px}
 td .edit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html[data-reg-style=classic] td .edit{text-decoration:none;font-size:12.5px;font-weight:600;color:var(--muted);padding:6px 10px;border-bottom:2px solid #a78bfa}
@@ -92,6 +83,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
 </script>
 </head>
 <body>
+<header class="top"><div><span><img src="logo.png" alt="Roza Gift Corner &amp; Electric" style="display:block;width:190px;max-width:100%;background:#fff;border-radius:6px;padding:4px"><small>RGCE SparkDesk</small></span></div></header>
 <aside class="side" aria-label="RGCE SparkDesk">
   <button type="button" class="nav" id="burger" aria-label="RGCE SparkDesk"><i class="fas fa-bars"></i><span style="font-weight:700">RGCE SparkDesk</span></button>
   <div class="who"><img src="icon-192.png" alt="" width="40" height="40" style="display:block;border-radius:10px;margin-bottom:6px"><span id="mail"></span></div><hr>
@@ -104,15 +96,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
 <main>
 <div class="note"><i class="fas fa-circle-info"></i> <b>This is not the main site.</b> It is a sub site only for adding and editing customers on the server via Android.</div>
 <div id="status" role="status">Loading…</div>
-<form class="panel login" id="in" hidden>
-  <img src="logo.png" alt="Roza Gift Corner &amp; Electric">
-  <h1>Welcome back</h1><p>Sign in to RGCE SparkDesk</p>
-  <label for="email">Email</label>
-  <div class="field"><i class="fas fa-envelope"></i><input id="email" type="email" required autocomplete="username" autocapitalize="none" placeholder="Email address"></div>
-  <label for="pass">Password</label>
-  <div class="field"><i class="fas fa-lock"></i><input id="pass" type="password" required autocomplete="current-password" placeholder="Password"><button type="button" id="eye" aria-label="Show password"><i class="fas fa-eye"></i></button></div>
-  <button class="btn p" id="signBtn">Sign in</button>
-  <button type="button" class="link" id="reset">Set or forgot password</button>
+<form class="panel" id="in" hidden>
+  <div class="ph"><i class="fas fa-lock"></i>Sign in</div>
+  <div class="pb grid">
+    <div class="g full"><label for="email">Email</label><input id="email" type="email" required autocomplete="username" autocapitalize="none"></div>
+    <div class="g full"><label for="pass">Password</label><div style="position:relative"><input id="pass" type="password" required autocomplete="current-password" style="padding-right:44px"><button type="button" id="eye" aria-label="Show password"><i class="fas fa-eye"></i></button></div></div>
+    <div class="actions"><button type="button" class="btn" id="reset">Set or forgot password</button><button class="btn p" id="signBtn">Sign in</button></div>
+  </div>
 </form>
 <div id="app" data-v="add" hidden style="display:flex;flex-direction:column;gap:12px">
   <form class="panel" data-view="add" id="f" autocomplete="off">
