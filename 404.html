@@ -60,6 +60,7 @@ body.has-side{padding-left:64px}body.has-side .side{display:flex}body.has-side .
 html:not(.can-install) #install{display:none}html:not(.can-install) #out{margin-top:auto}
 #app>[data-view]{display:none}
 #app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=bak]>[data-view=bak]{display:block}
+textarea[readonly]{background:var(--alt);color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 </style>
@@ -226,7 +227,7 @@ let draft=null,orig=null;
 const gap=document.createElement('div');
 function edit(c){
   draft=FORM.map(val);editId=c.id;orig=c;
-  FORM.forEach(k=>fill(k,String(c[k]||'')));$('title').textContent='Edit Customer';
+  FORM.forEach(k=>fill(k,String(c[k]||'')));$('title').textContent='Edit Customer';$('note').readOnly=true;$('note').rows=5;
   gap.style.height=form.offsetHeight+'px';form.replaceWith(gap);$('dlg').append(form);$('dlg').showModal();
 }
 function render(){
@@ -254,7 +255,7 @@ $('head').onclick=e=>{const k=e.target.dataset.s;if(!k)return;dir=k===sortBy?-di
 const form=$('f');
 function reset(){
   const wasEdit=editId!==null;
-  editId=null;form.reset();$('title').textContent='Add New Customer';
+  editId=null;form.reset();$('note').readOnly=false;$('note').rows=2;$('title').textContent='Add New Customer';
   if(wasEdit){
     $('dlg').close();gap.replaceWith(form);
     draft.forEach((v,i)=>{if(v)fill(FORM[i],v)});
@@ -333,7 +334,8 @@ $('f').onsubmit=e=>{
   const q=queue(),old=q.find(o=>o.id===id),money=[...((old&&old.money)||[])];
   let first=old&&old.first;
   if(editId){
-    FIELDS.forEach(k=>{if(data[k]===String(orig[k]||'').trim())delete data[k]});   /* send only what changed */
+    delete data.note;   /* notes are read-only while editing */
+    FIELDS.forEach(k=>{if(k!=='note'&&data[k]===String(orig[k]||'').trim())delete data[k]});   /* send only what changed */
     if(moved)money.push({due:due-num(orig.due),paid:paid-num(orig.paid),at});
     if(!moved&&!Object.keys(data).length)return reset();
   }else{
