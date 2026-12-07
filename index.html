@@ -33,9 +33,9 @@ textarea{resize:vertical;min-height:60px}
 #status{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;overflow:hidden}
 #status #pct{display:none;font-variant-numeric:tabular-nums;font-weight:700;color:var(--primary)}
 #status #bar{display:none;position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--primary);transition:width .12s linear,opacity .5s}
-#status.prog #pct,#status.fin #pct{display:inline}
+#status.prog #pct{display:inline}
 #status.prog #bar,#status.fin #bar{display:block}
-#status.fin{border-left-color:#1a7f37}#status.fin #pct{color:#1a7f37}#status.fin #bar{background:#1a7f37}
+#status.fin{border-left-color:#1a7f37}#status.fin #bar{background:#1a7f37}
 #status.fin.fade #bar{opacity:0}
 .tw{overflow-x:auto;margin-top:12px}
 table{width:100%;border-collapse:collapse;font-size:11pt;background:#fff;color:#000}
@@ -174,7 +174,7 @@ window.RGP=(function(){
   };
   self.done=function(t){
     stop();P.pct=100;P.label=t;
-    set(tx,t);set(pc,'100%');br.style.width='100%';
+    set(tx,t);set(pc,'');br.style.width='100%';
     s.className='fin';P.f=setTimeout(function(){s.classList.add('fade')},1400);
     if(self.cb)self.cb();
   };
@@ -370,7 +370,7 @@ async function flush(){
   try{
     let op;
     while((op=queue()[0])){
-      PG.prog('Saving to server…',55);
+      say('Saving to server…');
       let log=[];
       await runTransaction(db,async tx=>{
         log=[];
@@ -396,8 +396,8 @@ async function flush(){
 
 /* same row format as the main app */
 async function sheet(){
-  if(!localStorage.getItem(SK)){PG.done('Server connected');return}
-  PG.prog('Saved to server. Updating Google Sheet…',92,55);
+  if(!localStorage.getItem(SK)){say('Server connected');return}
+  say('Saved to server. Updating Google Sheet…');
   try{
     const snap=await runTransaction(db,tx=>tx.get(ref()));
     const data=(snap.data().customers||[]).map((c,i)=>{
@@ -408,7 +408,7 @@ async function sheet(){
     const res=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'updateSheet',spreadsheetId:SHEET_ID,sheetName:'Sheet1',data,idToken:await auth.currentUser.getIdToken()})});
     const j=await res.json();
     if(!j.success)throw new Error(j.error||'Sheet update failed');
-    localStorage.removeItem(SK);PG.done('Saved to server and Google Sheet');
+    localStorage.removeItem(SK);say('Saved to server and Google Sheet');
   }catch(e){say('Saved to server. Sheet not updated: '+e.message,true)}
 }
 
@@ -440,7 +440,7 @@ $('f').onsubmit=e=>{
   toast((editId?'Updated: ':'Added: ')+(data.name||orig.name));
   if(!editId){page=1e9;sortBy='sl';dir=1}
   reset();render();
-  if(!navigator.onLine)say('No internet. Kept on this phone, uploads when online.');else if(loaded)PG.prog('Saving to server…',55);
+  say(navigator.onLine?'Saving…':'No internet. Kept on this phone, uploads when online.');
   flush();
 };
 $('cancel').onclick=reset;
@@ -453,7 +453,7 @@ $('eye').onclick=()=>{
 };
 const waiting=on=>{$('signBtn').disabled=on;$('signBtn').innerHTML=on?'<i class="fas fa-circle-notch fa-spin"></i> Signing in…':'Sign in'};
 $('in').onsubmit=e=>{
-  e.preventDefault();waiting(true);PG.prog('Signing in…',60);
+  e.preventDefault();waiting(true);say('Signing in…');
   signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value)
     .then(()=>$('pass').value='')
     .catch(x=>say(x.code==='auth/invalid-credential'?'Wrong email or password.':'Sign-in failed: '+x.code,true))
@@ -540,7 +540,7 @@ $('file').onchange=async e=>{
     if(!loaded||!navigator.onLine)return toast('Connect to the internet before restoring.');
     if(queue().length||busy)return toast('Wait until waiting entries are uploaded, then restore.');
     if(!confirm(`Replace all ${list.length} customers on the server with ${data.length} from this file? A copy of the current data will also be downloaded.`))return;
-    b.disabled=busy=true;PG.prog('Restoring to server…',50);
+    b.disabled=busy=true;
     try{
       let before=[];
       await runTransaction(db,async tx=>{
@@ -553,7 +553,7 @@ $('file').onchange=async e=>{
       box.replaceChildren();$('file').value='';
       toast('Data restored to cloud.');
       await sheet();
-    }catch(x){b.disabled=false;say('Restore failed: '+x.message,true);toast('Restore failed: '+x.message)}
+    }catch(x){b.disabled=false;toast('Restore failed: '+x.message)}
     busy=false;flush();
   };
 };
