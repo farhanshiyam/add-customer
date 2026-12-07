@@ -57,21 +57,34 @@ body.has-side{padding-left:64px}body.has-side .side{display:flex}body.has-side .
 .side-open .nav{justify-content:flex-start;padding:0 12px;text-align:left}.side-open .nav span{display:inline}
 .side-open .who{display:block;padding:6px 12px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.who b{display:block;color:var(--text);font-size:15px}
 @media(min-width:900px){body.has-side.side-open{padding-left:250px}.side-open .side{box-shadow:none}}
+html:not(.can-install) #install{display:none}html:not(.can-install) #out{margin-top:auto}
 #app>[data-view]{display:none}
 #app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=bak]>[data-view=bak]{display:block}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 </style>
+<script>
+(function(){
+  var base=location.pathname.replace(/\/(add|register|backup|index\.html|404\.html)?\/?$/,'/');
+  [['manifest','manifest.json'],['icon','icon-192.png'],['apple-touch-icon','icon-192.png']].forEach(function(x){
+    var l=document.createElement('link');l.rel=x[0];l.href=base+x[1];document.head.appendChild(l);
+  });
+  if('serviceWorker' in navigator)navigator.serviceWorker.register(base+'sw.js').catch(function(){});
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.installEvent=e;document.documentElement.classList.add('can-install')});
+  addEventListener('appinstalled',function(){document.documentElement.classList.remove('can-install')});
+})();
+</script>
 </head>
 <body>
-<header class="top"><div><span><b>Roza Gift Corner &amp; Electric</b><small>RGCE SparkDesk</small></span></div></header>
+<header class="top"><div><span><img src="logo.png" alt="Roza Gift Corner &amp; Electric" style="display:block;width:190px;max-width:100%;background:#fff;border-radius:6px;padding:4px"><small>RGCE SparkDesk</small></span></div></header>
 <aside class="side" aria-label="RGCE SparkDesk">
   <button type="button" class="nav" id="burger" aria-label="RGCE SparkDesk"><i class="fas fa-bars"></i><span style="font-weight:700">RGCE SparkDesk</span></button>
-  <div class="who"><span id="mail"></span></div><hr>
+  <div class="who"><img src="icon-192.png" alt="" width="40" height="40" style="display:block;border-radius:10px;margin-bottom:6px"><span id="mail"></span></div><hr>
   <button type="button" class="nav" data-go="add" aria-current="page" title="Add Customer"><i class="fas fa-user-plus"></i><span>Add Customer</span></button>
   <button type="button" class="nav" data-go="reg" title="Customer Register"><i class="fas fa-users"></i><span>Customer Register</span></button>
   <button type="button" class="nav" data-go="bak" title="Backup / Restore"><i class="fas fa-database"></i><span>Backup / Restore</span></button>
-  <button type="button" class="nav end" id="out" title="Sign out"><i class="fas fa-right-from-bracket"></i><span>Sign out</span></button>
+  <button type="button" class="nav end" id="install" title="Install App"><i class="fas fa-download"></i><span>Install App</span></button>
+  <button type="button" class="nav" id="out" title="Sign out"><i class="fas fa-right-from-bracket"></i><span>Sign out</span></button>
 </aside>
 <main>
 <div class="note"><i class="fas fa-circle-info"></i> <b>This is not the main site.</b> It is a sub site only for adding and editing customers on the server via Android.</div>
@@ -249,6 +262,11 @@ function reset(){
   DD.forEach(sync);
 }
 $('dlg').addEventListener('close',()=>{if(editId!==null)reset()});
+/* a click or tap outside the popup closes it; dragging a text selection outside does not */
+const outside=e=>{const r=$('dlg').getBoundingClientRect();return e.target===$('dlg')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+let downOutside=false;
+$('dlg').addEventListener('pointerdown',e=>downOutside=outside(e));
+$('dlg').addEventListener('click',e=>{if(downOutside&&outside(e))reset();downOutside=false});
 
 /* one transaction per entry: only that customer changes, nothing else is overwritten */
 async function flush(){
@@ -345,6 +363,10 @@ $('reset').onclick=()=>{
 };
 $('out').onclick=()=>signOut(auth);
 addEventListener('online',flush);
+$('install').onclick=()=>{
+  const e=window.installEvent;if(!e)return;
+  e.prompt();window.installEvent=null;document.documentElement.classList.remove('can-install');
+};
 const wide=matchMedia('(min-width:900px)');
 document.body.classList.toggle('side-open',wide.matches);
 $('burger').onclick=()=>document.body.classList.toggle('side-open');
