@@ -41,7 +41,8 @@ td button{border:0;background:none;color:#0969da;font:inherit;text-decoration:un
 .pager span:last-child{display:flex;gap:8px;align-items:center}
 @media(prefers-color-scheme:dark){table,td{background:#1e1e1e;color:#e8e8e8}th{background:#2b2b2b;color:#e8e8e8}td button{color:#7cb8e8}}
 dialog{margin:auto;padding:0;border:0;background:transparent;color:var(--text);width:min(520px,94vw);max-height:92vh}
-dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog::backdrop{background:transparent}
+dialog:focus{outline:none}dialog .panel{border-color:var(--strong);box-shadow:0 8px 32px rgba(0,0,0,.3)}
 dialog .grid{grid-template-columns:1fr}
 .note{font-size:13px;background:#fff8c5;color:#4d3800;border:1px solid #d4a72c;border-radius:4px;padding:8px 12px}
 #toasts{position:fixed;top:10px;left:10px;right:10px;max-width:420px;margin-left:auto;display:flex;flex-direction:column;gap:6px;z-index:9;pointer-events:none}
@@ -63,7 +64,7 @@ html:not(.can-install) #install{display:none}html:not(.can-install) #out{margin-
 textarea[readonly]{background:var(--alt);color:var(--muted)}
 #eye{position:absolute;right:2px;top:2px;bottom:2px;width:40px;border:0;background:none;color:var(--muted);cursor:pointer}
 #signBtn:disabled{opacity:.65}
-td .edit{display:inline-flex;align-items:center;gap:6px;border:0;background:none;cursor:pointer;font-family:inherit;font-size:11pt;color:#2b579a;text-decoration:underline;padding:2px}
+td .edit{display:inline-flex;align-items:center;gap:6px;border:0;background:none;cursor:pointer;font-family:inherit;font-size:11pt;color:#2b579a;text-decoration:none;padding:2px}
 td .edit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html[data-reg-style=classic] td .edit{text-decoration:none;font-size:12.5px;font-weight:600;color:var(--muted);padding:6px 10px;border-bottom:2px solid #a78bfa}
 @media(prefers-color-scheme:dark){html:not([data-reg-style=classic]) td .edit{color:#8ab4f8}}
@@ -134,7 +135,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
     </div>
   </section>
 </div>
-<dialog id="dlg" aria-labelledby="title"></dialog>
+<dialog id="dlg" tabindex="-1" aria-labelledby="title"></dialog>
 <div id="toasts" aria-live="polite"></div>
 <footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span></footer>
 </main>
@@ -234,7 +235,7 @@ const gap=document.createElement('div');
 function edit(c){
   draft=FORM.map(val);editId=c.id;orig=c;
   FORM.forEach(k=>fill(k,String(c[k]||'')));$('title').textContent='Edit Customer';$('note').readOnly=true;$('note').rows=5;
-  gap.style.height=form.offsetHeight+'px';form.replaceWith(gap);$('dlg').append(form);$('dlg').showModal();
+  gap.style.height=form.offsetHeight+'px';gap.hidden=!form.offsetHeight;form.replaceWith(gap);$('dlg').append(form);const y=scrollY;$('dlg').showModal();$('name').focus({preventScroll:true});scrollTo(0,y);
 }
 function render(){
   const q=$('q').value.trim().toLowerCase();
