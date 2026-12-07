@@ -73,7 +73,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
 </style>
 <script>
 (function(){
-  var base=location.pathname.replace(/\/(add|register|backup|index\.html|404\.html)?\/?$/,'/');
+  var base=location.pathname.replace(/\/(add|register|backup|reset|index\.html|404\.html)?\/?$/,'/');
   [['manifest','manifest.json'],['icon','icon-192.png'],['apple-touch-icon','icon-192.png']].forEach(function(x){
     var l=document.createElement('link');l.rel=x[0];l.href=base+x[1];document.head.appendChild(l);
   });
@@ -103,6 +103,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
     <div class="g full"><label for="email">Email</label><input id="email" type="email" required autocomplete="username" autocapitalize="none"></div>
     <div class="g full"><label for="pass">Password</label><div style="position:relative"><input id="pass" type="password" required autocomplete="current-password" style="padding-right:44px"><button type="button" id="eye" aria-label="Show password"><i class="fas fa-eye"></i></button></div></div>
     <div class="actions"><button type="button" class="btn" id="reset">Set or forgot password</button><button class="btn p" id="signBtn">Sign in</button></div>
+  </div>
+</form>
+<form class="panel" id="forgot" hidden>
+  <div class="ph"><i class="fas fa-key"></i>Set or forgot password</div>
+  <div class="pb grid">
+    <div class="g full"><label for="femail">Email</label><input id="femail" type="email" required autocomplete="username" autocapitalize="none"></div>
+    <div class="actions"><button type="button" class="btn" id="back">Back to sign in</button><button class="btn p" id="send">Send reset link</button></div>
   </div>
 </form>
 <div id="app" data-v="add" hidden style="display:flex;flex-direction:column;gap:12px">
@@ -372,11 +379,25 @@ $('in').onsubmit=e=>{
     .catch(x=>say(x.code==='auth/invalid-credential'?'Wrong email or password.':'Sign-in failed: '+x.code,true))
     .finally(()=>waiting(false));
 };
-$('reset').onclick=()=>{
-  const m=$('email').value.trim();
-  if(!m)return say('Type your email first.',true);
-  sendPasswordResetEmail(auth,m).then(()=>say('If this email is registered, a password link has been sent. Check inbox and spam.'))
-    .catch(x=>say('Could not send: '+x.code,true));
+/* signed-out screens: sign in, or the separate /reset page */
+let signedOut=false;
+function authView(){
+  const r=location.pathname.slice(BASE.length).replace(/\/$/,'')==='reset';
+  $('in').hidden=!signedOut||r;$('forgot').hidden=!signedOut||!r;
+  if(signedOut){
+    document.title=(r?'Reset Password':'Sign in')+' | RGCE';
+    say(r?'Enter your email to get a password link.':'Sign in with the shop owner account.');
+  }
+}
+const go=slug=>{history.pushState(null,'',BASE+slug);authView()};
+$('reset').onclick=()=>{$('femail').value=$('email').value.trim();go('reset')};
+$('back').onclick=()=>go('');
+$('forgot').onsubmit=e=>{
+  e.preventDefault();$('send').disabled=true;say('Sending…');
+  sendPasswordResetEmail(auth,$('femail').value.trim())
+    .then(()=>say('If this email is registered, a password link has been sent. Check inbox and spam.'))
+    .catch(x=>say('Could not send: '+x.code,true))
+    .finally(()=>$('send').disabled=false);
 };
 $('out').onclick=()=>signOut(auth);
 addEventListener('online',flush);
@@ -391,7 +412,7 @@ document.body.classList.toggle('side-open',wide.matches);
 $('burger').onclick=()=>document.body.classList.toggle('side-open');
 /* each menu item has its own address; 404.html (a copy of this file) makes refresh work on GitHub Pages */
 const PAGES={add:['add','Add Customer'],reg:['register','Customer Register'],bak:['backup','Backup / Restore']};
-const BASE=location.pathname.replace(/\/(add|register|backup|index\.html|404\.html)?\/?$/,'/');
+const BASE=location.pathname.replace(/\/(add|register|backup|reset|index\.html|404\.html)?\/?$/,'/');
 function show(v){
   $('app').dataset.v=v;
   document.title=PAGES[v][1]+' | RGCE';
@@ -408,7 +429,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   show(v);
   if(!wide.matches)document.body.classList.remove('side-open');
 });
-addEventListener('popstate',()=>{if(editId!==null)reset();fromAddress()});
+addEventListener('popstate',()=>{if(editId!==null)reset();fromAddress();authView()});
 fromAddress();
 
 /* same file format and name as the main app: a plain JSON list of customers */
@@ -461,8 +482,8 @@ onAuthStateChanged(auth,u=>{
   if(unsub){unsub();unsub=null}
   loaded=false;list=[];
   if(u&&u.uid!==OWNER){signOut(auth).then(()=>say('This account is not allowed.',true));return}
-  $('app').hidden=!u;document.body.classList.toggle('has-side',!!u);$('mail').textContent=u?u.email:'';$('in').hidden=!!u;
-  if(!u){reset();return say('Sign in with the shop owner account.')}
+  $('app').hidden=!u;document.body.classList.toggle('has-side',!!u);$('mail').textContent=u?u.email:'';signedOut=!u;authView();if(u&&location.pathname===BASE+'reset'){history.replaceState(null,'',BASE+'add');fromAddress()}
+  if(!u){reset();return}
   say('Loading customers…');
   unsub=onSnapshot(ref(),s=>{
     if(s.metadata.hasPendingWrites)return;
