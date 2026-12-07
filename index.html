@@ -161,7 +161,7 @@ window.RGP=(function(){
   function stop(){clearInterval(P.t);clearTimeout(P.f);P.t=P.f=0}
   function tick(){
     if(navigator.onLine&&P.pct<P.cap)P.pct=Math.min(P.cap,P.pct+Math.max(.2,(P.cap-P.pct)*.04));
-    set(tx,navigator.onLine?P.label:'No internet. Waiting to connect\u2026');
+    set(tx,navigator.onLine?self.label():'No internet. Waiting to connect\u2026');
     set(pc,Math.floor(P.pct)+'%');br.style.width=P.pct+'%';
     if(self.cb)self.cb();
   }
@@ -181,7 +181,7 @@ window.RGP=(function(){
   self.say=function(t,bad){stop();s.className=bad?'bad':'';set(tx,t);if(self.cb)self.cb()};
   self.on=function(){return !!P.t};
   self.pct=function(){return Math.floor(P.pct)};
-  self.label=function(){return P.label};
+  self.label=function(){return typeof P.label==='function'?P.label():P.label};
   self.prog('Server connecting\u2026',40);
   return self;
 })();
@@ -564,7 +564,7 @@ onAuthStateChanged(auth,u=>{
   if(u&&u.uid!==OWNER){signOut(auth).then(()=>say('This account is not allowed.',true));return}
   $('app').hidden=!u;document.body.classList.toggle('has-side',!!u);$('mail').textContent=u?u.email:'';signedOut=!u;authView();if(u&&location.pathname===BASE+'reset'){history.replaceState(null,'',BASE+'add');fromAddress()}
   if(!u){reset();return}
-  PG.prog('Loading customers…',92,40);render();
+  PG.prog(()=>$('app').dataset.v==='reg'?'Loading customers…':'Server connecting…',92,40);render();
   unsub=onSnapshot(ref(),s=>{
     if(s.metadata.hasPendingWrites)return;
     const next=(s.data()&&s.data().customers)||[],w=s.data()&&s.data().lastWriter;
