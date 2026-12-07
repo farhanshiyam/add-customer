@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f5c4d">
+<title>RGCE Add Customer</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--alt:#f6f8fa;--border:#d0d7de;--strong:#9ca3af;--text:#1f2328;--muted:#57606a;--primary:#1f4e79;--danger:#cf222e;--input:#fff;--focus:#0969da;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#14181f;--panel:#1a1e26;--alt:#20252d;--border:#2b3038;--strong:#434a54;--text:#e6edf3;--muted:#9ca7b3;--primary:#4a90c4;--danger:#e57373;--input:#14181f;--focus:#7cb8e8;color-scheme:dark}}
+*{margin:0;padding:0;box-sizing:border-box}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif}
+.top{background:var(--panel);border-bottom:3px solid var(--primary);padding:10px 14px}
+.top div{max-width:960px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top b{display:block;font-size:15px;color:var(--primary)}.top small{color:var(--muted)}
+main{max-width:960px;margin:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(31,35,40,.06)}
+.ph{background:var(--alt);border-bottom:1px solid var(--border);padding:12px 16px;font-size:14px;font-weight:700}
+.ph i{color:var(--primary);margin-right:6px}
+.pb{padding:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g{display:flex;flex-direction:column;gap:4px;min-width:0}.full{grid-column:1/-1}
+label{font-size:13px;font-weight:600}label em{color:var(--danger);font-style:normal}
+input,select,textarea{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--strong);border-radius:4px;font-size:14px;font-family:inherit;background:var(--input);color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(9,105,218,.15)}
+textarea{resize:vertical;min-height:60px}
+.actions{display:flex;justify-content:flex-end;gap:10px;grid-column:1/-1;margin-top:4px}
+.btn{padding:9px 16px;font-size:13px;font-weight:600;font-family:inherit;border:1px solid var(--border);border-radius:4px;background:var(--alt);color:var(--text);cursor:pointer}
+.btn.p{background:var(--primary);border-color:var(--primary);color:#fff}
+#status{font-size:13px;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:4px;padding:8px 12px}
+#status.bad{color:var(--danger);border-left-color:var(--danger)}
+.tw{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:11pt;background:#fff;color:#000}
+th,td{border:1px solid #7a7a7a;padding:4px 8px;text-align:left;vertical-align:top}
+th{background:#f2f2f2;font-weight:700;white-space:nowrap;cursor:pointer}
+td:first-child{text-align:center}td:nth-child(2),td:nth-child(3){min-width:120px}
+td:nth-child(n+6){text-align:right;white-space:nowrap}
+td button{border:0;background:none;color:#0969da;font:inherit;text-decoration:underline;padding:2px 4px;cursor:pointer}
+.pager{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}
+.pager span:last-child{display:flex;gap:8px;align-items:center}
+@media(prefers-color-scheme:dark){table,td{background:#1e1e1e;color:#e8e8e8}th{background:#2b2b2b;color:#e8e8e8}td button{color:#7cb8e8}}
+dialog{margin:auto;padding:0;border:0;background:transparent;color:var(--text);width:min(520px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog .grid{grid-template-columns:1fr}
+.note{font-size:13px;background:#fff8c5;color:#4d3800;border:1px solid #d4a72c;border-radius:4px;padding:8px 12px}
+#toasts{position:fixed;top:10px;left:10px;right:10px;max-width:420px;margin-left:auto;display:flex;flex-direction:column;gap:6px;z-index:9;pointer-events:none}
+#toasts div{background:var(--panel);color:var(--text);border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:4px;padding:10px 12px;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.side{position:fixed;inset:0 auto 0 0;width:64px;background:var(--panel);border-right:1px solid var(--border);z-index:5;display:none;flex-direction:column;overflow:hidden auto;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+body.has-side{padding-left:64px}body.has-side .side{display:flex}body.has-side .top{display:none}
+.nav{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:44px;flex:none;border:0;border-radius:8px;background:none;color:var(--text);font-family:inherit;font-size:14.5px;font-weight:500;cursor:pointer}
+.nav i{width:20px;text-align:center}.nav span,.side .who{display:none}
+.nav[aria-current]{background:var(--primary);color:#fff}
+.side hr{border:0;border-top:1px solid var(--border);margin:8px 0}
+.side .end{margin-top:auto}
+.side-open .side{width:250px;box-shadow:4px 0 24px rgba(0,0,0,.18)}
+.side-open .nav{justify-content:flex-start;padding:0 12px;text-align:left}.side-open .nav span{display:inline}
+.side-open .who{display:block;padding:6px 12px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.who b{display:block;color:var(--text);font-size:15px}
+@media(min-width:900px){body.has-side.side-open{padding-left:250px}.side-open .side{box-shadow:none}}
+#app>[data-view]{display:none}
+#app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=bak]>[data-view=bak]{display:block}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div><span><b>Roza Gift Corner &amp; Electric</b><small>RGCE SparkDesk</small></span></div></header>
+<aside class="side" aria-label="Menu">
+  <button type="button" class="nav" id="burger" aria-label="Open or close menu"><i class="fas fa-bars"></i><span>Close menu</span></button>
+  <div class="who"><b>RGCE Add Customer</b><span id="mail"></span></div><hr>
+  <button type="button" class="nav" data-go="add" aria-current="page" title="Add Customer"><i class="fas fa-user-plus"></i><span>Add Customer</span></button>
+  <button type="button" class="nav" data-go="reg" title="Customer Register"><i class="fas fa-users"></i><span>Customer Register</span></button>
+  <button type="button" class="nav" data-go="bak" title="Backup / Restore"><i class="fas fa-database"></i><span>Backup / Restore</span></button>
+  <button type="button" class="nav end" id="out" title="Sign out"><i class="fas fa-right-from-bracket"></i><span>Sign out</span></button>
+</aside>
+<main>
+<div class="note"><i class="fas fa-circle-info"></i> <b>This is not the main site.</b> It is a sub site only for adding and editing customers on the server via Android.</div>
+<div id="status" role="status">Loading…</div>
+<form class="panel" id="in" hidden>
+  <div class="ph"><i class="fas fa-lock"></i>Sign in</div>
+  <div class="pb grid">
+    <div class="g full"><label for="email">Email</label><input id="email" type="email" required autocomplete="username" autocapitalize="none"></div>
+    <div class="g full"><label for="pass">Password</label><input id="pass" type="password" required autocomplete="current-password"></div>
+    <div class="actions"><button type="button" class="btn" id="reset">Set or forgot password</button><button class="btn p">Sign in</button></div>
+  </div>
+</form>
+<div id="app" data-v="add" hidden style="display:flex;flex-direction:column;gap:12px">
+  <form class="panel" data-view="add" id="f" autocomplete="off">
+    <div class="ph"><i class="fas fa-user-plus"></i><span id="title">Add New Customer</span></div>
+    <div class="pb grid">
+      <div class="g"><label for="name">Customer Name <em>*</em></label><input id="name" required autocapitalize="words"></div>
+      <div class="g"><label for="phone">Phone Number</label><input id="phone" type="tel" inputmode="tel"></div>
+      <div class="g"><label for="address">Address</label><select id="address"><option value="">— Select —</option><option>Kh P</option><option>Naohata Mor</option><option>Chowmashiya</option><option>Bagdhana</option><option>Fulbari</option><option>Mohadevpur, Naogaon</option><option>Naogaon</option><option>D. Kh P</option><option>Ranipukur</option><option>Shikarpur</option><option>Palpara</option><option>Saraswatipur</option><option>Rishipara</option><option>Naripara, Kh P</option><option>Jalalpur</option><option>Sardarpara, Kh P</option><option>Dewanpara, Kh P</option><option>Sharuppur</option><option>Kumirpukur</option><option>Sonapur</option><option>Lolobolo</option><option>Vimpur</option><option>Munshipara, Kh P</option><option>Khalishakuri, Kh P</option><option>Other</option></select></div>
+      <div class="g" id="addressBox" hidden><label for="addressOther">Custom Address</label><input id="addressOther"></div>
+      <div class="g"><label for="source">Source</label><select id="source"><option value="">— Select —</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>Other</option></select></div>
+      <div class="g" id="sourceBox" hidden><label for="sourceOther">Custom Source</label><input id="sourceOther"></div>
+      <div class="g"><label for="due">Total Due Amount</label><input id="due" type="number" inputmode="numeric" min="0" step="1"></div>
+      <div class="g"><label for="paid">Paid Amount</label><input id="paid" type="number" inputmode="numeric" min="0" step="1"></div>
+      <div class="g full"><label for="note">Notes</label><textarea id="note" rows="2"></textarea></div>
+      <div class="actions"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn p">Save Customer</button></div>
+    </div>
+  </form>
+  <section class="panel" data-view="reg">
+    <div class="ph"><i class="fas fa-users"></i>Customer Register</div>
+    <div class="pb"><input id="q" type="search" aria-label="Find a customer" placeholder="Search name, phone or address"><div class="tw"><table><thead><tr id="head"><th data-s="sl">SL</th><th data-s="name">Customer Name</th><th data-s="address">Address</th><th data-s="source">Source</th><th data-s="status">Status</th><th data-s="due">Total Due</th><th data-s="paid">Total Paid</th><th data-s="cur">Current Due</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div>
+    <div class="pager"><span id="info"></span><span><button type="button" class="btn" id="prev">Previous</button><span id="pg"></span><button type="button" class="btn" id="next">Next</button></span></div></div>
+  </section>
+  <section class="panel" data-view="bak">
+    <div class="ph"><i class="fas fa-database"></i>Backup / Restore</div>
+    <div class="pb grid">
+      <div class="g full"><label>Download Backup (customers only)</label><small style="color:var(--muted)">Creates a one-time JSON file from the cloud data. Invoice data is not included.</small>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn p" id="dl"><i class="fas fa-download"></i> Download JSON Backup</button><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1yYuczLULObc0TrnQ3XlInfD8MH08POfs?usp=drive_link"><i class="fab fa-google-drive"></i> Open Drive Backup</a></div></div>
+      <div class="g full"><label for="file">Restore from Backup</label><input id="file" type="file" accept=".json,application/json"><div id="preview" style="font-size:13px"></div></div>
+    </div>
+  </section>
+</div>
+<dialog id="dlg" aria-labelledby="title"></dialog>
+<div id="toasts" aria-live="polite"></div>
+<footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span></footer>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {getFirestore,doc,onSnapshot,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app=initializeApp({apiKey:"AIzaSyCZOUCY2_19d6g5pnuVmEi1prfc-wBeN9w",authDomain:"rgce-sparkdesk-2.firebaseapp.com",projectId:"rgce-sparkdesk-2",storageBucket:"rgce-sparkdesk-2.firebasestorage.app",messagingSenderId:"1057222039031",appId:"1:1057222039031:web:f82f411076a579b905caf2"},'entry');
+const auth=getAuth(app),db=getFirestore(app);
+const OWNER='rdhIW68BCxXlQ28Gi1IdHJTjaxt2';
+const SHEET_URL="https://script.google.com/macros/s/AKfycbw_7U4RMPHBxJIDxayIjzSwDT5tIJbFRVW1Uzx8qmkbKTxEOfu39Mptw1c-FFqhrUkAPg/exec";
+const SHEET_ID="1LA-AbQ24BmmTqOk9We4zTC_RdsgX4oZCct-_nu8b1j8";
+const QK='rgce_entry_queue',SK='rgce_entry_sheet';
+const $=id=>document.getElementById(id);
+const FIELDS=['name','phone','address','source','note'];
+let list=[],editId=null,busy=false,loaded=false,unsub=null;
+
+const say=(t,bad)=>{$('status').textContent=t;$('status').className=bad?'bad':''};
+const queue=()=>{try{return JSON.parse(localStorage.getItem(QK))||[]}catch(e){return[]}};
+const setQueue=q=>localStorage.setItem(QK,JSON.stringify(q));
+const title=s=>(s||'').replace(/\w\S*/g,t=>t[0].toUpperCase()+t.slice(1).toLowerCase());
+const today=()=>new Date().toLocaleDateString('en-GB');
+const digits=s=>String(s||'').replace(/\D/g,'').slice(-11);
+const ref=()=>doc(db,'shops',OWNER);
+/* own device id: must differ from the main app's, or it would ignore these changes as its own */
+let did=localStorage.getItem('rgce_entry_device');
+if(!did){did=Math.random().toString(36).slice(2,6).toUpperCase();localStorage.setItem('rgce_entry_device',did)}
+const WID='ENTRY-'+did,DEV='Add Customer sub site on Android #'+did;
+const FORM=['name','phone','address','source','note','due','paid'];
+const num=v=>Math.max(0,parseInt(v,10)||0);
+function stamp(ms){
+  const d=new Date(ms),two=n=>String(n).padStart(2,'0'),M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  return `${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}, ${two(d.getHours()%12||12)}:${two(d.getMinutes())} ${d.getHours()>=12?'PM':'AM'}`;
+}
+const entry=(at,type,amount,note)=>({date:stamp(at),ts:at,device:DEV,type,amount,note});
+function toast(t){const d=document.createElement('div');d.textContent=t;$('toasts').append(d);setTimeout(()=>d.remove(),9000)}
+
+/* one queued entry applied to one customer; money changes are added to the newest figures, as the main app merges them */
+function apply(old,op,log){
+  const data={...op.data};
+  if(old&&op.isNew){delete data.due;delete data.paid}
+  const c={...(old||{id:op.id,dateAdded:op.date,due:0,paid:0}),...data};
+  c.transactionHistory=[...((old?old.transactionHistory:op.first)||[])];
+  if(!old&&log)log.push(...c.transactionHistory.map(t=>({c,t})));
+  (op.money||[]).forEach(m=>{
+    if(c.transactionHistory.some(t=>t.ts===m.at&&t.device===DEV))return;
+    c.due=num((+c.due||0)+m.due);c.paid=num((+c.paid||0)+m.paid);
+    const ch=[['Due',m.due],['Paid',m.paid]].filter(x=>x[1]).map(([k,v])=>`${k} ${v>0?'increased':'decreased'} by ${Math.abs(v)}`).join(', ');
+    c.note=`[${stamp(m.at)}] Edited: ${ch} · by ${DEV}\n`+(c.note||'');
+    const t=entry(m.at,'Edit Adjustment',0,'Manual Edit: '+ch);
+    c.transactionHistory.unshift(t);if(log)log.push({c,t});
+  });
+  c.transactionHistory=c.transactionHistory.slice(0,50);
+  return c;
+}
+
+/* payment history rows for the transaction Google Sheet, same columns as the main app */
+const TK='rgce_entry_txn';
+const TXN_URL="https://script.google.com/macros/s/AKfycbyjSmRW5d9oPxWij-aRYZvz_7_RATW6AN2TRp5FvvdCYg7AWdc5jHlEJ-NdMZwnNyhAOQ/exec";
+const txns=()=>JSON.parse(localStorage.getItem(TK)||'[]');
+async function sendTxns(){
+  let r;
+  while((r=txns()[0])){
+    const res=await fetch(TXN_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'addTxn',spreadsheetId:"1ZqqRi3j32fdBdT8nQ35OnnFWYNMThfjM_nHB95BSBeQ",record:r,idToken:await auth.currentUser.getIdToken()})});
+    const j=await res.json();
+    if(!j.success)throw new Error(j.error||'Transaction sheet failed');
+    localStorage.setItem(TK,JSON.stringify(txns().filter(x=>x.TxnID!==r.TxnID)));
+  }
+}
+const DD=['address','source'];
+const sync=k=>$(k+'Box').hidden=$(k).value!=='Other';
+const val=k=>(DD.includes(k)&&$(k).value==='Other'?$(k+'Other'):$(k)).value.trim();
+function fill(k,v){
+  if(!DD.includes(k)){$(k).value=v;return}
+  const known=[...$(k).options].some(o=>o.value===v&&v!=='Other');
+  $(k).value=known?v:'Other';$(k+'Other').value=known?'':v;sync(k);
+}
+DD.forEach(k=>$(k).onchange=()=>sync(k));
+
+/* saved list plus entries still waiting on this phone */
+function view(){
+  const m=new Map(list.map(c=>[c.id,c]));
+  queue().forEach(o=>{if(m.has(o.id)||o.isNew)m.set(o.id,{...apply(m.get(o.id),o),wait:true})});
+  return [...m.values()];
+}
+
+let page=1,sortBy='sl',dir=1;
+const money=v=>v?Math.round(v).toLocaleString('en-US'):'';
+function row(c,i){
+  const due=+c.due||0,paid=+c.paid||0,cur=Math.max(0,due-paid);
+  return {c,sl:i+1,name:c.name||'',address:c.address||'',source:c.source||'',due,paid,cur,status:!due&&!paid?'Hidden Due':cur>0?(paid?'Partial Paid':'Due'):'Paid'};
+}
+/* the same form opens as a popup for editing; a half-typed new entry is kept and put back */
+let draft=null,orig=null;
+const gap=document.createElement('div');
+function edit(c){
+  draft=FORM.map(val);editId=c.id;orig=c;
+  FORM.forEach(k=>fill(k,String(c[k]||'')));$('title').textContent='Edit Customer';
+  gap.style.height=form.offsetHeight+'px';form.replaceWith(gap);$('dlg').append(form);$('dlg').showModal();
+}
+function render(){
+  const q=$('q').value.trim().toLowerCase();
+  /* SL is the position in the full register, as in the main app, so searching does not renumber */
+  const hit=view().map(row).filter(r=>!q||[r.name,r.c.phone,r.address].join(' ').toLowerCase().includes(q))
+    .sort((a,b)=>dir*(typeof a[sortBy]==='number'?a[sortBy]-b[sortBy]:a[sortBy].localeCompare(b[sortBy])));
+  const pages=Math.max(1,Math.ceil(hit.length/30));
+  page=Math.min(Math.max(page,1),pages);
+  const start=(page-1)*30,shown=hit.slice(start,start+30);
+  $('list').replaceChildren(...shown.map(r=>{
+    const tr=document.createElement('tr');
+    [r.sl,r.name+(r.c.wait?' (waiting to upload)':''),r.address,r.source,r.status,money(r.due),money(r.paid),money(r.cur)].forEach(v=>tr.insertCell().textContent=v);
+    const b=document.createElement('button');b.type='button';b.textContent='Edit';b.onclick=()=>edit(r.c);
+    tr.insertCell().append(b);return tr;
+  }));
+  $('info').textContent=`Showing ${hit.length?start+1:0} to ${start+shown.length} of ${hit.length} customers`;
+  $('pg').textContent=page+' / '+pages;$('prev').disabled=page<=1;$('next').disabled=page>=pages;
+  [...$('head').cells].forEach(h=>{if(h.dataset.s)h.textContent=h.textContent.replace(/ [▲▼]$/,'')+(h.dataset.s===sortBy?(dir>0?' ▲':' ▼'):'')});
+}
+$('prev').onclick=()=>{page--;render()};
+$('next').onclick=()=>{page++;render()};
+$('head').onclick=e=>{const k=e.target.dataset.s;if(!k)return;dir=k===sortBy?-dir:1;sortBy=k;page=1;render()};
+
+const form=$('f');
+function reset(){
+  const wasEdit=editId!==null;
+  editId=null;form.reset();$('title').textContent='Add New Customer';
+  if(wasEdit){
+    $('dlg').close();gap.replaceWith(form);
+    draft.forEach((v,i)=>{if(v)fill(FORM[i],v)});
+  }
+  DD.forEach(sync);
+}
+$('dlg').addEventListener('close',()=>{if(editId!==null)reset()});
+
+/* one transaction per entry: only that customer changes, nothing else is overwritten */
+async function flush(){
+  if(busy||!loaded||!navigator.onLine||!auth.currentUser)return;
+  busy=true;
+  try{
+    let op;
+    while((op=queue()[0])){
+      say('Saving to server…');
+      let log=[];
+      await runTransaction(db,async tx=>{
+        log=[];
+        const snap=await tx.get(ref());
+        if(!snap.exists())throw new Error('Shop data not found');
+        const arr=[...(snap.data().customers||[])];
+        const i=arr.findIndex(c=>c.id===op.id);
+        if(i<0&&!op.isNew)return;   /* deleted elsewhere: do not bring it back */
+        const c={...apply(arr[i],op,log),modifiedAt:op.at};
+        if(i>=0)arr[i]=c;else arr.push(c);
+        tx.set(ref(),{customers:arr,customerCount:arr.length,updatedAt:serverTimestamp(),lastWriter:{id:WID,name:DEV,at:Date.now()}},{merge:true});
+      });
+      localStorage.setItem(TK,JSON.stringify([...txns(),...log.map(({c,t})=>({TxnID:'TXN-'+t.ts+'-'+Math.floor(Math.random()*10000),Timestamp:new Date(t.ts).toISOString(),CustomerID:c.id,CustomerName:c.name||'',CustomerPhone:c.phone||'',CustomerAddress:c.address||'',Type:t.type,Amount:t.amount,Note:t.note+' · by '+DEV}))]));
+      setQueue(queue().filter(o=>!(o.id===op.id&&o.at===op.at)));
+      localStorage.setItem(SK,'1');
+    }
+    await sheet();
+    await sendTxns().catch(e=>say('Saved to server. Transaction sheet not updated: '+e.message,true));
+  }catch(e){say('Not uploaded yet: '+e.message+'. It is kept on this phone.',true)}
+  busy=false;render();
+  if(queue().length&&navigator.onLine)setTimeout(flush,15000);
+}
+
+/* same row format as the main app */
+async function sheet(){
+  if(!localStorage.getItem(SK)){say('Server connected');return}
+  say('Saved to server. Updating Google Sheet…');
+  try{
+    const snap=await runTransaction(db,tx=>tx.get(ref()));
+    const data=(snap.data().customers||[]).map((c,i)=>{
+      const due=+c.due||0,paid=+c.paid||0,cur=Math.max(0,due-paid);
+      return {ID:c.id||'CUST-'+(i+1),Date:c.dateAdded||today(),Name:title(c.name)||'Unnamed',Phone:c.phone||'N/A',Address:title(c.address)||'N/A',Due:due,Paid:paid,'Current Due':cur,
+        Status:!due&&!paid?'Hidden Due':cur>0?(paid?'Partial Paid':'Due'):'Paid',Source:c.source||'N/A',Notes:(c.note||'').substring(0,200),'Last Sync':new Date().toLocaleString('en-GB')};
+    });
+    const res=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'updateSheet',spreadsheetId:SHEET_ID,sheetName:'Sheet1',data,idToken:await auth.currentUser.getIdToken()})});
+    const j=await res.json();
+    if(!j.success)throw new Error(j.error||'Sheet update failed');
+    localStorage.removeItem(SK);say('Saved to server and Google Sheet');
+  }catch(e){say('Saved to server. Sheet not updated: '+e.message,true)}
+}
+
+$('name').oninput=e=>{const p=e.target.selectionStart;e.target.value=title(e.target.value);e.target.setSelectionRange(p,p)};
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const data={};FIELDS.forEach(k=>data[k]=val(k));
+  data.name=title(data.name);
+  if(!data.name)return say('Enter the customer name.',true);
+  const due=num($('due').value),paid=num($('paid').value);
+  const moved=!editId||due!==num(orig.due)||paid!==num(orig.paid);
+  if(moved&&paid>due)return alert('Paid amount cannot be more than the total due.');
+  const p=digits(data.phone);
+  const dup=p&&view().find(c=>c.id!==editId&&digits(c.phone)===p);
+  if(dup&&!confirm('This phone number belongs to '+dup.name+'. Save anyway?'))return;
+  const at=Date.now(),id=editId||at.toString().slice(-10)+Math.floor(Math.random()*1000);
+  const q=queue(),old=q.find(o=>o.id===id),money=[...((old&&old.money)||[])];
+  let first=old&&old.first;
+  if(editId){
+    FIELDS.forEach(k=>{if(data[k]===String(orig[k]||'').trim())delete data[k]});   /* send only what changed */
+    if(moved)money.push({due:due-num(orig.due),paid:paid-num(orig.paid),at});
+    if(!moved&&!Object.keys(data).length)return reset();
+  }else{
+    Object.assign(data,{due,paid});
+    first=due||paid?[entry(at,due?'Due Added':'Payment Received',due||paid,'Initial record created')]:[];
+  }
+  setQueue([...q.filter(o=>o.id!==id),{id,data:{...(old&&old.data),...data},money,first,isNew:!editId||!!(old&&old.isNew),date:(old&&old.date)||today(),at}]);
+  toast((editId?'Updated: ':'Added: ')+(data.name||orig.name));
+  if(!editId){page=1e9;sortBy='sl';dir=1}
+  reset();render();
+  say(navigator.onLine?'Saving…':'No internet. Kept on this phone, uploads when online.');
+  flush();
+};
+$('cancel').onclick=reset;
+$('q').oninput=()=>{page=1;render()};
+$('in').onsubmit=e=>{
+  e.preventDefault();say('Signing in…');
+  signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value)
+    .then(()=>$('pass').value='')
+    .catch(x=>say(x.code==='auth/invalid-credential'?'Wrong email or password.':'Sign-in failed: '+x.code,true));
+};
+$('reset').onclick=()=>{
+  const m=$('email').value.trim();
+  if(!m)return say('Type your email first.',true);
+  sendPasswordResetEmail(auth,m).then(()=>say('If this email is registered, a password link has been sent. Check inbox and spam.'))
+    .catch(x=>say('Could not send: '+x.code,true));
+};
+$('out').onclick=()=>signOut(auth);
+addEventListener('online',flush);
+const wide=matchMedia('(min-width:900px)');
+document.body.classList.toggle('side-open',wide.matches);
+$('burger').onclick=()=>document.body.classList.toggle('side-open');
+/* each menu item has its own address; 404.html (a copy of this file) makes refresh work on GitHub Pages */
+const PAGES={add:['add','Add Customer'],reg:['register','Customer Register'],bak:['backup','Backup / Restore']};
+const BASE=location.pathname.replace(/\/(add|register|backup|index\.html|404\.html)?\/?$/,'/');
+function show(v){
+  $('app').dataset.v=v;
+  document.title=PAGES[v][1]+' | RGCE';
+  document.querySelectorAll('[data-go]').forEach(x=>x.toggleAttribute('aria-current',x.dataset.go===v));
+  scrollTo(0,0);
+}
+const fromAddress=()=>{
+  const slug=location.pathname.slice(BASE.length).replace(/\/$/,'');
+  show(Object.keys(PAGES).find(k=>PAGES[k][0]===slug)||'add');
+};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+  const v=b.dataset.go,url=BASE+PAGES[v][0];
+  if(location.pathname!==url)history.pushState(null,'',url);
+  show(v);
+  if(!wide.matches)document.body.classList.remove('side-open');
+});
+addEventListener('popstate',()=>{if(editId!==null)reset();fromAddress()});
+fromAddress();
+
+/* same file format and name as the main app: a plain JSON list of customers */
+function download(data,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download=`${name}_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$('dl').onclick=()=>{
+  if(!loaded)return toast('Customer data is not loaded yet.');
+  download(list,'RGCE_SparkDesk_Backup');
+  toast(queue().length?'Backup downloaded. Entries still waiting to upload are not in it.':'Backup downloaded.');
+};
+$('file').onchange=async e=>{
+  const box=$('preview'),file=e.target.files[0];
+  box.replaceChildren();
+  if(!file)return;
+  let data;
+  try{
+    data=JSON.parse(await file.text());
+    if(!Array.isArray(data)||!data.length||!data.every(c=>c&&c.name&&c.id))throw 0;
+  }catch(x){box.textContent='Invalid backup file.';return}
+  const b=document.createElement('button');
+  b.type='button';b.className='btn p';b.textContent='Confirm Restore';b.style.marginLeft='8px';
+  box.append(`Found ${data.length} customers.`,b);
+  b.onclick=async()=>{
+    if(!loaded||!navigator.onLine)return toast('Connect to the internet before restoring.');
+    if(queue().length||busy)return toast('Wait until waiting entries are uploaded, then restore.');
+    if(!confirm(`Replace all ${list.length} customers on the server with ${data.length} from this file? A copy of the current data will also be downloaded.`))return;
+    b.disabled=busy=true;
+    try{
+      let before=[];
+      await runTransaction(db,async tx=>{
+        const snap=await tx.get(ref());
+        before=(snap.data()&&snap.data().customers)||[];
+        tx.set(ref(),{customers:data,customerCount:data.length,updatedAt:serverTimestamp(),lastWriter:{id:WID,name:DEV,at:Date.now()}},{merge:true});
+      });
+      download(before,'RGCE_Before_Restore');
+      localStorage.setItem(SK,'1');
+      box.replaceChildren();$('file').value='';
+      toast('Data restored to cloud.');
+      await sheet();
+    }catch(x){b.disabled=false;toast('Restore failed: '+x.message)}
+    busy=false;flush();
+  };
+};
+
+onAuthStateChanged(auth,u=>{
+  if(unsub){unsub();unsub=null}
+  loaded=false;list=[];
+  if(u&&u.uid!==OWNER){signOut(auth).then(()=>say('This account is not allowed.',true));return}
+  $('app').hidden=!u;document.body.classList.toggle('has-side',!!u);$('mail').textContent=u?u.email:'';$('in').hidden=!!u;
+  if(!u){reset();return say('Sign in with the shop owner account.')}
+  say('Loading customers…');
+  unsub=onSnapshot(ref(),s=>{
+    if(s.metadata.hasPendingWrites)return;
+    const next=(s.data()&&s.data().customers)||[],w=s.data()&&s.data().lastWriter;
+    if(loaded&&!(w&&w.id===WID)){
+      const was=new Map(list.map(c=>[c.id,c])),out=[];
+      next.forEach(c=>{
+        const a=was.get(c.id),nm=c.name||'Customer';was.delete(c.id);
+        if(!a)return out.push(nm+' (new)');
+        const bits=['due','paid'].filter(f=>num(a[f])!==num(c[f])).map(f=>`${f} ${num(a[f])} → ${num(c[f])}`);
+        if(bits.length||['name','phone','address','source','note'].some(f=>a[f]!==c[f]))out.push(nm+(bits.length?': '+bits.join(', '):' updated'));
+      });
+      was.forEach(c=>out.push((c.name||'Customer')+' (deleted)'));
+      if(out.length)toast(`🔄 ${(w&&w.name)||'Another device'} changed ${out.slice(0,3).join(' | ')}${out.length>3?' | +'+(out.length-3)+' more':''} · ${stamp((w&&w.at)||Date.now())}`);
+    }
+    list=next;
+    const first=!loaded;loaded=true;render();
+    if(first){say('Server connected');flush()}
+  },e=>say('Could not load: '+e.message,true));
+});
+</script>
+</body>
+</html>
