@@ -1,4 +1,4 @@
-const CACHE='rgce-entry-v2';
+const CACHE='rgce-entry-v3';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','manifest.json','icon-192.png','logo.png'])))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 /* newest copy from the internet first; the saved copy only when offline. Server data is never cached. */
