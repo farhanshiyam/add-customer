@@ -46,12 +46,33 @@ dialog .grid{grid-template-columns:1fr}
 .note{font-size:13px;background:#fff8c5;color:#4d3800;border:1px solid #d4a72c;border-radius:4px;padding:8px 12px}
 #toasts{position:fixed;top:10px;left:10px;right:10px;max-width:420px;margin-left:auto;display:flex;flex-direction:column;gap:6px;z-index:9;pointer-events:none}
 #toasts div{background:var(--panel);color:var(--text);border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:4px;padding:10px 12px;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.side{position:fixed;inset:0 auto 0 0;width:64px;background:var(--panel);border-right:1px solid var(--border);z-index:5;display:none;flex-direction:column;overflow:hidden auto;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+body.has-side{padding-left:64px}body.has-side .side{display:flex}body.has-side .top{display:none}
+.nav{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:44px;flex:none;border:0;border-radius:8px;background:none;color:var(--text);font-family:inherit;font-size:14.5px;font-weight:500;cursor:pointer}
+.nav i{width:20px;text-align:center}.nav span,.side .who{display:none}
+.nav[aria-current]{background:var(--primary);color:#fff}
+.side hr{border:0;border-top:1px solid var(--border);margin:8px 0}
+.side .end{margin-top:auto}
+.side-open .side{width:250px;box-shadow:4px 0 24px rgba(0,0,0,.18)}
+.side-open .nav{justify-content:flex-start;padding:0 12px;text-align:left}.side-open .nav span{display:inline}
+.side-open .who{display:block;padding:6px 12px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.who b{display:block;color:var(--text);font-size:15px}
+@media(min-width:900px){body.has-side.side-open{padding-left:250px}.side-open .side{box-shadow:none}}
+#app>[data-view]{display:none}
+#app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=bak]>[data-view=bak]{display:block}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header class="top"><div><span><b>Roza Gift Corner &amp; Electric</b><small>RGCE SparkDesk</small></span><button class="btn" id="out" hidden><i class="fas fa-right-from-bracket"></i> Sign out</button></div></header>
+<header class="top"><div><span><b>Roza Gift Corner &amp; Electric</b><small>RGCE SparkDesk</small></span></div></header>
+<aside class="side" aria-label="Menu">
+  <button type="button" class="nav" id="burger" aria-label="Open or close menu"><i class="fas fa-bars"></i><span>Close menu</span></button>
+  <div class="who"><b>RGCE Add Customer</b><span id="mail"></span></div><hr>
+  <button type="button" class="nav" data-go="add" aria-current="page" title="Add Customer"><i class="fas fa-user-plus"></i><span>Add Customer</span></button>
+  <button type="button" class="nav" data-go="reg" title="Customer Register"><i class="fas fa-users"></i><span>Customer Register</span></button>
+  <button type="button" class="nav" data-go="bak" title="Backup / Restore"><i class="fas fa-database"></i><span>Backup / Restore</span></button>
+  <button type="button" class="nav end" id="out" title="Sign out"><i class="fas fa-right-from-bracket"></i><span>Sign out</span></button>
+</aside>
 <main>
 <div class="note"><i class="fas fa-circle-info"></i> <b>This is not the main site.</b> It is a sub site only for adding and editing customers on the server via Android.</div>
 <div id="status" role="status">Loading…</div>
@@ -63,8 +84,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
     <div class="actions"><button type="button" class="btn" id="reset">Set or forgot password</button><button class="btn p">Sign in</button></div>
   </div>
 </form>
-<div id="app" hidden style="display:flex;flex-direction:column;gap:12px">
-  <form class="panel" id="f" autocomplete="off">
+<div id="app" data-v="add" hidden style="display:flex;flex-direction:column;gap:12px">
+  <form class="panel" data-view="add" id="f" autocomplete="off">
     <div class="ph"><i class="fas fa-user-plus"></i><span id="title">Add New Customer</span></div>
     <div class="pb grid">
       <div class="g"><label for="name">Customer Name <em>*</em></label><input id="name" required autocapitalize="words"></div>
@@ -79,10 +100,18 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
       <div class="actions"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn p">Save Customer</button></div>
     </div>
   </form>
-  <section class="panel">
+  <section class="panel" data-view="reg">
     <div class="ph"><i class="fas fa-users"></i>Customer Register</div>
     <div class="pb"><input id="q" type="search" aria-label="Find a customer" placeholder="Search name, phone or address"><div class="tw"><table><thead><tr id="head"><th data-s="sl">SL</th><th data-s="name">Customer Name</th><th data-s="address">Address</th><th data-s="source">Source</th><th data-s="status">Status</th><th data-s="due">Total Due</th><th data-s="paid">Total Paid</th><th data-s="cur">Current Due</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div>
     <div class="pager"><span id="info"></span><span><button type="button" class="btn" id="prev">Previous</button><span id="pg"></span><button type="button" class="btn" id="next">Next</button></span></div></div>
+  </section>
+  <section class="panel" data-view="bak">
+    <div class="ph"><i class="fas fa-database"></i>Backup / Restore</div>
+    <div class="pb grid">
+      <div class="g full"><label>Download Backup (customers only)</label><small style="color:var(--muted)">Creates a one-time JSON file from the cloud data. Invoice data is not included.</small>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn p" id="dl"><i class="fas fa-download"></i> Download JSON Backup</button><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1yYuczLULObc0TrnQ3XlInfD8MH08POfs?usp=drive_link"><i class="fab fa-google-drive"></i> Open Drive Backup</a></div></div>
+      <div class="g full"><label for="file">Restore from Backup</label><input id="file" type="file" accept=".json,application/json"><div id="preview" style="font-size:13px"></div></div>
+    </div>
   </section>
 </div>
 <dialog id="dlg" aria-labelledby="title"></dialog>
@@ -316,12 +345,67 @@ $('reset').onclick=()=>{
 };
 $('out').onclick=()=>signOut(auth);
 addEventListener('online',flush);
+const wide=matchMedia('(min-width:900px)');
+document.body.classList.toggle('side-open',wide.matches);
+$('burger').onclick=()=>document.body.classList.toggle('side-open');
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+  $('app').dataset.v=b.dataset.go;
+  document.querySelectorAll('[data-go]').forEach(x=>x.toggleAttribute('aria-current',x===b));
+  if(!wide.matches)document.body.classList.remove('side-open');
+  scrollTo(0,0);
+});
+
+/* same file format and name as the main app: a plain JSON list of customers */
+function download(data,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download=`${name}_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$('dl').onclick=()=>{
+  if(!loaded)return toast('Customer data is not loaded yet.');
+  download(list,'RGCE_SparkDesk_Backup');
+  toast(queue().length?'Backup downloaded. Entries still waiting to upload are not in it.':'Backup downloaded.');
+};
+$('file').onchange=async e=>{
+  const box=$('preview'),file=e.target.files[0];
+  box.replaceChildren();
+  if(!file)return;
+  let data;
+  try{
+    data=JSON.parse(await file.text());
+    if(!Array.isArray(data)||!data.length||!data.every(c=>c&&c.name&&c.id))throw 0;
+  }catch(x){box.textContent='Invalid backup file.';return}
+  const b=document.createElement('button');
+  b.type='button';b.className='btn p';b.textContent='Confirm Restore';b.style.marginLeft='8px';
+  box.append(`Found ${data.length} customers.`,b);
+  b.onclick=async()=>{
+    if(!loaded||!navigator.onLine)return toast('Connect to the internet before restoring.');
+    if(queue().length||busy)return toast('Wait until waiting entries are uploaded, then restore.');
+    if(!confirm(`Replace all ${list.length} customers on the server with ${data.length} from this file? A copy of the current data will also be downloaded.`))return;
+    b.disabled=busy=true;
+    try{
+      let before=[];
+      await runTransaction(db,async tx=>{
+        const snap=await tx.get(ref());
+        before=(snap.data()&&snap.data().customers)||[];
+        tx.set(ref(),{customers:data,customerCount:data.length,updatedAt:serverTimestamp(),lastWriter:{id:WID,name:DEV,at:Date.now()}},{merge:true});
+      });
+      download(before,'RGCE_Before_Restore');
+      localStorage.setItem(SK,'1');
+      box.replaceChildren();$('file').value='';
+      toast('Data restored to cloud.');
+      await sheet();
+    }catch(x){b.disabled=false;toast('Restore failed: '+x.message)}
+    busy=false;flush();
+  };
+};
 
 onAuthStateChanged(auth,u=>{
   if(unsub){unsub();unsub=null}
   loaded=false;list=[];
   if(u&&u.uid!==OWNER){signOut(auth).then(()=>say('This account is not allowed.',true));return}
-  $('app').hidden=$('out').hidden=!u;$('in').hidden=!!u;
+  $('app').hidden=!u;document.body.classList.toggle('has-side',!!u);$('mail').textContent=u?u.email:'';$('in').hidden=!!u;
   if(!u){reset();return say('Sign in with the shop owner account.')}
   say('Loading customers…');
   unsub=onSnapshot(ref(),s=>{
