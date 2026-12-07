@@ -44,6 +44,8 @@ dialog{margin:auto;padding:0;border:0;background:transparent;color:var(--text);w
 dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog .grid{grid-template-columns:1fr}
 .note{font-size:13px;background:#fff8c5;color:#4d3800;border:1px solid #d4a72c;border-radius:4px;padding:8px 12px}
+#toasts{position:fixed;top:10px;left:10px;right:10px;max-width:420px;margin-left:auto;display:flex;flex-direction:column;gap:6px;z-index:9;pointer-events:none}
+#toasts div{background:var(--panel);color:var(--text);border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:4px;padding:10px 12px;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 </style>
@@ -71,6 +73,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
       <div class="g" id="addressBox" hidden><label for="addressOther">Custom Address</label><input id="addressOther"></div>
       <div class="g"><label for="source">Source</label><select id="source"><option value="">— Select —</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>Other</option></select></div>
       <div class="g" id="sourceBox" hidden><label for="sourceOther">Custom Source</label><input id="sourceOther"></div>
+      <div class="g"><label for="due">Total Due Amount</label><input id="due" type="number" inputmode="numeric" min="0" step="1"></div>
+      <div class="g"><label for="paid">Paid Amount</label><input id="paid" type="number" inputmode="numeric" min="0" step="1"></div>
       <div class="g full"><label for="note">Notes</label><textarea id="note" rows="2"></textarea></div>
       <div class="actions"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn p">Save Customer</button></div>
     </div>
@@ -82,7 +86,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
   </section>
 </div>
 <dialog id="dlg" aria-labelledby="title"></dialog>
-<footer>© Roza Gift Corner &amp; Electric. Powered by Farhan Tanzid Shiyam</footer>
+<div id="toasts" aria-live="polite"></div>
+<footer>© Roza Gift Corner &amp; Electric. Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span></footer>
 </main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -106,6 +111,51 @@ const title=s=>(s||'').replace(/\w\S*/g,t=>t[0].toUpperCase()+t.slice(1).toLower
 const today=()=>new Date().toLocaleDateString('en-GB');
 const digits=s=>String(s||'').replace(/\D/g,'').slice(-11);
 const ref=()=>doc(db,'shops',OWNER);
+/* own device id: must differ from the main app's, or it would ignore these changes as its own */
+let did=localStorage.getItem('rgce_entry_device');
+if(!did){did=Math.random().toString(36).slice(2,6).toUpperCase();localStorage.setItem('rgce_entry_device',did)}
+const WID='ENTRY-'+did,DEV='Add Customer sub site on Android #'+did;
+const FORM=['name','phone','address','source','note','due','paid'];
+const num=v=>Math.max(0,parseInt(v,10)||0);
+function stamp(ms){
+  const d=new Date(ms),two=n=>String(n).padStart(2,'0'),M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  return `${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}, ${two(d.getHours()%12||12)}:${two(d.getMinutes())} ${d.getHours()>=12?'PM':'AM'}`;
+}
+const entry=(at,type,amount,note)=>({date:stamp(at),ts:at,device:DEV,type,amount,note});
+function toast(t){const d=document.createElement('div');d.textContent=t;$('toasts').append(d);setTimeout(()=>d.remove(),9000)}
+
+/* one queued entry applied to one customer; money changes are added to the newest figures, as the main app merges them */
+function apply(old,op,log){
+  const data={...op.data};
+  if(old&&op.isNew){delete data.due;delete data.paid}
+  const c={...(old||{id:op.id,dateAdded:op.date,due:0,paid:0}),...data};
+  c.transactionHistory=[...((old?old.transactionHistory:op.first)||[])];
+  if(!old&&log)log.push(...c.transactionHistory.map(t=>({c,t})));
+  (op.money||[]).forEach(m=>{
+    if(c.transactionHistory.some(t=>t.ts===m.at&&t.device===DEV))return;
+    c.due=num((+c.due||0)+m.due);c.paid=num((+c.paid||0)+m.paid);
+    const ch=[['Due',m.due],['Paid',m.paid]].filter(x=>x[1]).map(([k,v])=>`${k} ${v>0?'increased':'decreased'} by ${Math.abs(v)}`).join(', ');
+    c.note=`[${stamp(m.at)}] Edited: ${ch} · by ${DEV}\n`+(c.note||'');
+    const t=entry(m.at,'Edit Adjustment',0,'Manual Edit: '+ch);
+    c.transactionHistory.unshift(t);if(log)log.push({c,t});
+  });
+  c.transactionHistory=c.transactionHistory.slice(0,50);
+  return c;
+}
+
+/* payment history rows for the transaction Google Sheet, same columns as the main app */
+const TK='rgce_entry_txn';
+const TXN_URL="https://script.google.com/macros/s/AKfycbyjSmRW5d9oPxWij-aRYZvz_7_RATW6AN2TRp5FvvdCYg7AWdc5jHlEJ-NdMZwnNyhAOQ/exec";
+const txns=()=>JSON.parse(localStorage.getItem(TK)||'[]');
+async function sendTxns(){
+  let r;
+  while((r=txns()[0])){
+    const res=await fetch(TXN_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'addTxn',spreadsheetId:"1ZqqRi3j32fdBdT8nQ35OnnFWYNMThfjM_nHB95BSBeQ",record:r,idToken:await auth.currentUser.getIdToken()})});
+    const j=await res.json();
+    if(!j.success)throw new Error(j.error||'Transaction sheet failed');
+    localStorage.setItem(TK,JSON.stringify(txns().filter(x=>x.TxnID!==r.TxnID)));
+  }
+}
 const DD=['address','source'];
 const sync=k=>$(k+'Box').hidden=$(k).value!=='Other';
 const val=k=>(DD.includes(k)&&$(k).value==='Other'?$(k+'Other'):$(k)).value.trim();
@@ -119,7 +169,7 @@ DD.forEach(k=>$(k).onchange=()=>sync(k));
 /* saved list plus entries still waiting on this phone */
 function view(){
   const m=new Map(list.map(c=>[c.id,c]));
-  queue().forEach(o=>m.set(o.id,{...m.get(o.id),...o.data,id:o.id,wait:true}));
+  queue().forEach(o=>{if(m.has(o.id)||o.isNew)m.set(o.id,{...apply(m.get(o.id),o),wait:true})});
   return [...m.values()];
 }
 
@@ -130,11 +180,11 @@ function row(c,i){
   return {c,sl:i+1,name:c.name||'',address:c.address||'',source:c.source||'',due,paid,cur,status:!due&&!paid?'Hidden Due':cur>0?(paid?'Partial Paid':'Due'):'Paid'};
 }
 /* the same form opens as a popup for editing; a half-typed new entry is kept and put back */
-let draft=null;
+let draft=null,orig=null;
 const gap=document.createElement('div');
 function edit(c){
-  draft=FIELDS.map(val);editId=c.id;
-  FIELDS.forEach(k=>fill(k,c[k]||''));$('title').textContent='Edit Customer';
+  draft=FORM.map(val);editId=c.id;orig=c;
+  FORM.forEach(k=>fill(k,String(c[k]||'')));$('title').textContent='Edit Customer';
   gap.style.height=form.offsetHeight+'px';form.replaceWith(gap);$('dlg').append(form);$('dlg').showModal();
 }
 function render(){
@@ -165,7 +215,7 @@ function reset(){
   editId=null;form.reset();$('title').textContent='Add New Customer';
   if(wasEdit){
     $('dlg').close();gap.replaceWith(form);
-    draft.forEach((v,i)=>{if(v)fill(FIELDS[i],v)});
+    draft.forEach((v,i)=>{if(v)fill(FORM[i],v)});
   }
   DD.forEach(sync);
 }
@@ -179,20 +229,24 @@ async function flush(){
     let op;
     while((op=queue()[0])){
       say('Saving to server…');
+      let log=[];
       await runTransaction(db,async tx=>{
+        log=[];
         const snap=await tx.get(ref());
         if(!snap.exists())throw new Error('Shop data not found');
         const arr=[...(snap.data().customers||[])];
         const i=arr.findIndex(c=>c.id===op.id);
-        if(i>=0)arr[i]={...arr[i],...op.data,modifiedAt:op.at};
-        else if(op.isNew)arr.push({id:op.id,dateAdded:op.date,due:0,paid:0,transactionHistory:[],...op.data,modifiedAt:op.at});
-        else return;   /* deleted elsewhere: do not bring it back */
-        tx.set(ref(),{customers:arr,customerCount:arr.length,updatedAt:serverTimestamp(),lastWriter:{id:'ENTRY',name:'Add Customer (Android)',at:Date.now()}},{merge:true});
+        if(i<0&&!op.isNew)return;   /* deleted elsewhere: do not bring it back */
+        const c={...apply(arr[i],op,log),modifiedAt:op.at};
+        if(i>=0)arr[i]=c;else arr.push(c);
+        tx.set(ref(),{customers:arr,customerCount:arr.length,updatedAt:serverTimestamp(),lastWriter:{id:WID,name:DEV,at:Date.now()}},{merge:true});
       });
+      localStorage.setItem(TK,JSON.stringify([...txns(),...log.map(({c,t})=>({TxnID:'TXN-'+t.ts+'-'+Math.floor(Math.random()*10000),Timestamp:new Date(t.ts).toISOString(),CustomerID:c.id,CustomerName:c.name||'',CustomerPhone:c.phone||'',CustomerAddress:c.address||'',Type:t.type,Amount:t.amount,Note:t.note+' · by '+DEV}))]));
       setQueue(queue().filter(o=>!(o.id===op.id&&o.at===op.at)));
       localStorage.setItem(SK,'1');
     }
     await sheet();
+    await sendTxns().catch(e=>say('Saved to server. Transaction sheet not updated: '+e.message,true));
   }catch(e){say('Not uploaded yet: '+e.message+'. It is kept on this phone.',true)}
   busy=false;render();
   if(queue().length&&navigator.onLine)setTimeout(flush,15000);
@@ -216,17 +270,31 @@ async function sheet(){
   }catch(e){say('Saved to server. Sheet not updated: '+e.message,true)}
 }
 
+$('name').oninput=e=>{const p=e.target.selectionStart;e.target.value=title(e.target.value);e.target.setSelectionRange(p,p)};
 $('f').onsubmit=e=>{
   e.preventDefault();
   const data={};FIELDS.forEach(k=>data[k]=val(k));
   data.name=title(data.name);
   if(!data.name)return say('Enter the customer name.',true);
+  const due=num($('due').value),paid=num($('paid').value);
+  const moved=!editId||due!==num(orig.due)||paid!==num(orig.paid);
+  if(moved&&paid>due)return alert('Paid amount cannot be more than the total due.');
   const p=digits(data.phone);
   const dup=p&&view().find(c=>c.id!==editId&&digits(c.phone)===p);
   if(dup&&!confirm('This phone number belongs to '+dup.name+'. Save anyway?'))return;
-  const id=editId||Date.now().toString().slice(-10)+Math.floor(Math.random()*1000);
-  const q=queue(),old=q.find(o=>o.id===id);
-  setQueue([...q.filter(o=>o.id!==id),{id,data,isNew:!editId||!!(old&&old.isNew),date:(old&&old.date)||today(),at:Date.now()}]);
+  const at=Date.now(),id=editId||at.toString().slice(-10)+Math.floor(Math.random()*1000);
+  const q=queue(),old=q.find(o=>o.id===id),money=[...((old&&old.money)||[])];
+  let first=old&&old.first;
+  if(editId){
+    FIELDS.forEach(k=>{if(data[k]===String(orig[k]||'').trim())delete data[k]});   /* send only what changed */
+    if(moved)money.push({due:due-num(orig.due),paid:paid-num(orig.paid),at});
+    if(!moved&&!Object.keys(data).length)return reset();
+  }else{
+    Object.assign(data,{due,paid});
+    first=due||paid?[entry(at,due?'Due Added':'Payment Received',due||paid,'Initial record created')]:[];
+  }
+  setQueue([...q.filter(o=>o.id!==id),{id,data:{...(old&&old.data),...data},money,first,isNew:!editId||!!(old&&old.isNew),date:(old&&old.date)||today(),at}]);
+  toast((editId?'Updated: ':'Added: ')+(data.name||orig.name));
   if(!editId){page=1e9;sortBy='sl';dir=1}
   reset();render();
   say(navigator.onLine?'Saving…':'No internet. Kept on this phone, uploads when online.');
@@ -257,7 +325,20 @@ onAuthStateChanged(auth,u=>{
   if(!u){reset();return say('Sign in with the shop owner account.')}
   say('Loading customers…');
   unsub=onSnapshot(ref(),s=>{
-    list=(s.data()&&s.data().customers)||[];
+    if(s.metadata.hasPendingWrites)return;
+    const next=(s.data()&&s.data().customers)||[],w=s.data()&&s.data().lastWriter;
+    if(loaded&&!(w&&w.id===WID)){
+      const was=new Map(list.map(c=>[c.id,c])),out=[];
+      next.forEach(c=>{
+        const a=was.get(c.id),nm=c.name||'Customer';was.delete(c.id);
+        if(!a)return out.push(nm+' (new)');
+        const bits=['due','paid'].filter(f=>num(a[f])!==num(c[f])).map(f=>`${f} ${num(a[f])} → ${num(c[f])}`);
+        if(bits.length||['name','phone','address','source','note'].some(f=>a[f]!==c[f]))out.push(nm+(bits.length?': '+bits.join(', '):' updated'));
+      });
+      was.forEach(c=>out.push((c.name||'Customer')+' (deleted)'));
+      if(out.length)toast(`🔄 ${(w&&w.name)||'Another device'} changed ${out.slice(0,3).join(' | ')}${out.length>3?' | +'+(out.length-3)+' more':''} · ${stamp((w&&w.at)||Date.now())}`);
+    }
+    list=next;
     const first=!loaded;loaded=true;render();
     if(first){say('Server connected');flush()}
   },e=>say('Could not load: '+e.message,true));
