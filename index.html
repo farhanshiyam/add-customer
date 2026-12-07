@@ -222,6 +222,34 @@ function fill(k,v){
 }
 DD.forEach(k=>$(k).onchange=()=>sync(k));
 
+/* Address / Source lists come from the admin app (public doc site_public/form-lists); the lists in the HTML are only the fallback */
+const FLK='rgce_form_lists',FLREST='https://firestore.googleapis.com/v1/projects/rgce-sparkdesk-2/databases/(default)/documents/site_public/form-lists?key=AIzaSyCZOUCY2_19d6g5pnuVmEi1prfc-wBeN9w';
+const flClean=a=>{const o=[];(Array.isArray(a)?a:[]).forEach(x=>{x=String(x==null?'':x).trim();if(x&&x!=='Other'&&!o.includes(x))o.push(x)});return o};
+function flFill(k,items){
+  const sel=$(k),cur=sel.value;sel.innerHTML='';
+  const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)};
+  add('','\u2014 Select \u2014');items.forEach(x=>add(x,x));add('Other','Other');
+  const known=cur&&(items.includes(cur)||cur==='Other');
+  if(known)sel.value=cur;else if(cur){sel.value='Other';$(k+'Other').value=cur}else sel.value='';
+  sync(k);
+}
+function flSet(a,s,save){
+  if(!Array.isArray(a)||!Array.isArray(s))return;
+  a=flClean(a);s=flClean(s);
+  if(save){try{localStorage.setItem(FLK,JSON.stringify({a,s}))}catch(e){}}
+  flFill('address',a);flFill('source',s);
+}
+const flArr=f=>f&&f.arrayValue?(f.arrayValue.values||[]).map(v=>v.stringValue):null;
+try{const c=JSON.parse(localStorage.getItem(FLK)||'null');if(c)flSet(c.a,c.s,false)}catch(e){}
+function flPull(){
+  if(!/^https?:$/.test(location.protocol))return;
+  fetch(FLREST,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.fields)flSet(flArr(d.fields.addr),flArr(d.fields.src),true)}).catch(()=>{});
+}
+flPull();
+addEventListener('focus',flPull);addEventListener('online',flPull);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)flPull()});
+try{onSnapshot(doc(db,'site_public','form-lists'),sn=>{if(sn.exists()){const d=sn.data()||{};flSet(d.addr,d.src,true)}},()=>{})}catch(e){}
+
 /* saved list plus entries still waiting on this phone */
 function view(){
   const m=new Map(list.map(c=>[c.id,c]));
