@@ -116,7 +116,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
 </div>
 <dialog id="dlg" aria-labelledby="title"></dialog>
 <div id="toasts" aria-live="polite"></div>
-<footer>© Roza Gift Corner &amp; Electric. Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span></footer>
+<footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span></footer>
 </main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -348,12 +348,27 @@ addEventListener('online',flush);
 const wide=matchMedia('(min-width:900px)');
 document.body.classList.toggle('side-open',wide.matches);
 $('burger').onclick=()=>document.body.classList.toggle('side-open');
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
-  $('app').dataset.v=b.dataset.go;
-  document.querySelectorAll('[data-go]').forEach(x=>x.toggleAttribute('aria-current',x===b));
-  if(!wide.matches)document.body.classList.remove('side-open');
+/* each menu item has its own address; 404.html (a copy of this file) makes refresh work on GitHub Pages */
+const PAGES={add:['add','Add Customer'],reg:['register','Customer Register'],bak:['backup','Backup / Restore']};
+const BASE=location.pathname.replace(/\/(add|register|backup|index\.html|404\.html)?\/?$/,'/');
+function show(v){
+  $('app').dataset.v=v;
+  document.title=PAGES[v][1]+' | RGCE';
+  document.querySelectorAll('[data-go]').forEach(x=>x.toggleAttribute('aria-current',x.dataset.go===v));
   scrollTo(0,0);
+}
+const fromAddress=()=>{
+  const slug=location.pathname.slice(BASE.length).replace(/\/$/,'');
+  show(Object.keys(PAGES).find(k=>PAGES[k][0]===slug)||'add');
+};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+  const v=b.dataset.go,url=BASE+PAGES[v][0];
+  if(location.pathname!==url)history.pushState(null,'',url);
+  show(v);
+  if(!wide.matches)document.body.classList.remove('side-open');
 });
+addEventListener('popstate',()=>{if(editId!==null)reset();fromAddress()});
+fromAddress();
 
 /* same file format and name as the main app: a plain JSON list of customers */
 function download(data,name){
