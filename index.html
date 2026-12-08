@@ -28,6 +28,8 @@ label{font-size:13px;font-weight:600}label em{color:var(--danger);font-style:nor
 input,select,textarea{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--strong);border-radius:4px;font-size:14px;font-family:inherit;background:var(--input);color:var(--text);outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(9,105,218,.15)}
 textarea{resize:vertical;min-height:60px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .actions{display:flex;justify-content:flex-end;gap:10px;grid-column:1/-1;margin-top:4px}
 .btn{--c1:var(--gc-blue);display:inline-block;padding:9px 16px;font-size:13px;font-weight:600;font-family:inherit;text-align:center;cursor:pointer;background:transparent;color:var(--c1);border:1.5px solid color-mix(in srgb,var(--c1) 55%,transparent);border-radius:8px;transition:background .2s,color .2s,border-color .2s,box-shadow .2s,transform .2s;-webkit-tap-highlight-color:transparent}
 .btn.dng{--c1:var(--gc-red)}
@@ -71,7 +73,11 @@ dialog::backdrop{background:transparent}
 @media(prefers-reduced-motion:reduce){#dlg,#cdlg,#cdlg::backdrop{transition-duration:.01s}}
 html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}dialog{overscroll-behavior:contain}
 dialog:focus{outline:none}dialog .panel{border-color:var(--strong);box-shadow:0 8px 32px rgba(0,0,0,.3)}
-dialog .grid{grid-template-columns:1fr}
+#dlg{width:min(600px,94vw)}
+dialog .ph{padding:10px 16px}dialog .pb{padding:12px 14px}dialog .grid{gap:10px 12px}
+dialog input,dialog select{min-height:38px;padding:7px 10px}dialog textarea{min-height:50px;padding:7px 10px}
+dialog .actions{margin-top:2px}
+@media(max-width:560px){#dlg .grid{grid-template-columns:1fr 1fr}#dlg .g{grid-column:1/-1}#dlg .g:has(#due),#dlg .g:has(#paid){grid-column:auto}}
 .note{font-size:13px;background:#fff8c5;color:#4d3800;border:1px solid #d4a72c;border-radius:4px;padding:8px 12px}
 #toasts{position:fixed;top:10px;left:10px;right:10px;max-width:340px;margin-left:auto;display:flex;flex-direction:column;gap:8px;z-index:9;pointer-events:none}
 #toasts div{pointer-events:auto;cursor:pointer;background:var(--panel);color:var(--text);border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:6px;padding:12px 16px;font-size:13px;box-shadow:0 4px 12px rgba(31,35,40,.1);transition:transform .15s;animation:up .22s ease}
