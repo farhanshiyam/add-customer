@@ -15,6 +15,7 @@ body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMac
 .top div{max-width:960px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .top small{color:var(--muted)}
 main{max-width:960px;margin:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+main:has(#app[data-v=reg]:not([hidden])){max-width:none}
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(31,35,40,.06)}
 .ph{background:var(--alt);border-bottom:1px solid var(--border);padding:12px 16px;font-size:14px;font-weight:700}
 .ph i{color:var(--primary);margin-right:6px}
@@ -48,6 +49,7 @@ th:nth-child(4),td:nth-child(4),th:nth-child(n+6),td:nth-child(n+6){text-align:c
 @media(prefers-color-scheme:dark){table,td{background:#1e1e1e;color:#e8e8e8}th{background:#2b2b2b;color:#e8e8e8}}
 dialog{margin:auto;padding:0;border:0;background:transparent;color:var(--text);width:min(520px,94vw);max-height:92vh}
 dialog::backdrop{background:transparent}
+html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}dialog{overscroll-behavior:contain}
 dialog:focus{outline:none}dialog .panel{border-color:var(--strong);box-shadow:0 8px 32px rgba(0,0,0,.3)}
 dialog .grid{grid-template-columns:1fr}
 .note{font-size:13px;background:#fff8c5;color:#4d3800;border:1px solid #d4a72c;border-radius:4px;padding:8px 12px}
