@@ -29,9 +29,8 @@ textarea{resize:vertical;min-height:60px}
 .actions{display:flex;justify-content:flex-end;gap:10px;grid-column:1/-1;margin-top:4px}
 .btn{padding:9px 16px;font-size:13px;font-weight:600;font-family:inherit;border:1px solid var(--border);border-radius:4px;background:var(--alt);color:var(--text);cursor:pointer}
 .btn.p{background:var(--primary);border-color:var(--primary);color:#fff}
-#status{font-size:13px;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:4px;padding:8px 12px}
+#status{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;overflow:hidden;font-size:13px;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:4px;padding:8px 12px}
 #status.bad{color:var(--danger);border-left-color:var(--danger)}
-#status{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;overflow:hidden}
 #status #pct{display:none;font-variant-numeric:tabular-nums;font-weight:700;color:var(--primary)}
 #status #bar{display:none;position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--primary);transition:width .12s linear,opacity .5s}
 #status.prog #pct{display:inline}
@@ -157,7 +156,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
   </section>
 </div>
 <dialog id="dlg" tabindex="-1" aria-labelledby="title"></dialog>
-<dialog id="cdlg" aria-labelledby="cmsg"><div class="panel" style="padding:1rem 1.25rem"><p id="cmsg" style="margin:0 0 4px;font-weight:600"></p><p style="margin:0 0 14px;font-size:13px;color:var(--muted)">This cannot be undone.</p><div class="actions"><button type="button" class="btn" id="cno" onclick="this.closest('dialog').close('no')">Cancel</button><button type="button" class="btn" id="cyes" onclick="this.closest('dialog').close('yes')" style="color:var(--danger);border-color:var(--danger)">OK, delete</button></div></div></dialog>
+<dialog id="cdlg" aria-labelledby="cmsg"><div class="panel" style="padding:1rem 1.25rem"><p id="cmsg" style="margin:0 0 4px;font-weight:600"></p><p style="margin:0 0 14px;font-size:13px;color:var(--muted)">This cannot be undone.</p><div class="actions"><button type="button" class="btn" onclick="this.closest('dialog').close('no')">Cancel</button><button type="button" class="btn" onclick="this.closest('dialog').close('yes')" style="color:var(--danger);border-color:var(--danger)">OK, delete</button></div></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span></footer>
 </main>
