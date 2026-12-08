@@ -55,9 +55,10 @@ th:nth-child(4),td:nth-child(4),th:nth-child(n+6),td:nth-child(n+6){text-align:c
 @media(prefers-color-scheme:dark){table,td{background:#1e1e1e;color:#e8e8e8}th{background:#2b2b2b;color:#e8e8e8}}
 dialog{margin:auto;padding:0;border:0;background:transparent;color:var(--text);width:min(520px,94vw);max-height:92vh}
 dialog::backdrop{background:transparent}
-#cdlg{width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 32px);overflow:hidden;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.16);opacity:0;transform:translateY(6px);transition:transform .18s var(--sm-ease),opacity .16s ease,display .18s allow-discrete,overlay .18s allow-discrete}
-#cdlg[open]{opacity:1;transform:none}
-@starting-style{#cdlg[open]{opacity:0;transform:translateY(6px)}}
+#cdlg{width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 32px);overflow:hidden;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.16)}
+#dlg,#cdlg{opacity:0;transform:translateY(6px);transition:transform .18s var(--sm-ease),opacity .16s ease,display .18s allow-discrete,overlay .18s allow-discrete}
+#dlg[open],#cdlg[open]{opacity:1;transform:none}
+@starting-style{#dlg[open],#cdlg[open]{opacity:0;transform:translateY(6px)}}
 #cdlg::backdrop{background:rgba(15,23,42,.18);opacity:0;transition:opacity .16s ease,display .16s allow-discrete,overlay .16s allow-discrete}
 #cdlg[open]::backdrop{opacity:1}
 @starting-style{#cdlg[open]::backdrop{opacity:0}}
@@ -67,7 +68,7 @@ dialog::backdrop{background:transparent}
 .mb{padding:20px;font-size:14px}
 .wb{border:1px solid var(--danger);background:var(--danger-bg);color:var(--danger);padding:12px 14px;font-size:13px;font-weight:600;border-radius:4px}
 .mf{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:14px 18px;border-top:1px solid var(--border);background:var(--alt)}
-@media(prefers-reduced-motion:reduce){#cdlg,#cdlg::backdrop{transition-duration:.01s}}
+@media(prefers-reduced-motion:reduce){#dlg,#cdlg,#cdlg::backdrop{transition-duration:.01s}}
 html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}dialog{overscroll-behavior:contain}
 dialog:focus{outline:none}dialog .panel{border-color:var(--strong);box-shadow:0 8px 32px rgba(0,0,0,.3)}
 dialog .grid{grid-template-columns:1fr}
