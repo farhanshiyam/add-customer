@@ -96,15 +96,15 @@ html:not(.can-install) #install{display:none}html:not(.can-install) #out{margin-
 #app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=bak]>[data-view=bak]{display:block}
 textarea[readonly]{background:var(--alt);color:var(--muted)}
 #eye{position:absolute;right:2px;top:2px;bottom:2px;width:40px;border:0;background:none;color:var(--muted);cursor:pointer}
-td .acts{display:flex;gap:6px;white-space:nowrap}
-td .ab{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;cursor:pointer;text-decoration:none;background:color-mix(in srgb,currentColor 11%,transparent);transition:background .15s,transform .1s}
-td .ab:hover{background:color-mix(in srgb,currentColor 22%,transparent)}
-td .ab:active{transform:scale(.92)}
-td .ab:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-td .ab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-td .ab.edit{color:#2b579a}
-td .ab.del{color:var(--danger)}
-@media(prefers-color-scheme:dark){td .ab.edit{color:#8ab4f8}}
+td .acts{display:flex;gap:2px;white-space:nowrap}
+td .sb{--c1:#a78bfa;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 12px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;text-decoration:none;transition:color .22s ease,transform .18s ease;-webkit-tap-highlight-color:transparent}
+td .sb.del{--c1:#fb7185}
+td .sb svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease;pointer-events:none}
+td .sb:hover{color:var(--c1)}
+td .sb:hover svg{transform:translateY(-1px)}
+td .sb:active{transform:translateY(1px)}
+td .sb:focus-visible{outline:2px solid var(--c1);outline-offset:-4px;border-radius:5px}
+@media(prefers-reduced-motion:reduce){td .sb,td .sb svg{transition:none}}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 </style>
@@ -354,8 +354,10 @@ function edit(c){
   FORM.forEach(k=>fill(k,String(c[k]||'')));$('title').textContent='Edit Customer';$('note').readOnly=true;$('note').rows=5;
   gap.style.height=form.offsetHeight+'px';gap.hidden=!form.offsetHeight;form.replaceWith(gap);$('dlg').append(form);const y=scrollY;$('dlg').showModal();$('name').focus({preventScroll:true});scrollTo(0,y);
 }
-/* Cancel / close / Delete Customer: the card fades out like the main app's modal */
-$('cdlg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)e.currentTarget.close(b.dataset.v)});
+/* Cancel / close / Delete Customer / tap outside: the card fades out like the main app's modal */
+let cdDown=null;
+$('cdlg').addEventListener('pointerdown',e=>{cdDown=e.target});
+$('cdlg').addEventListener('click',e=>{const cd=e.currentTarget,b=e.target.closest('button');if(b)cd.close(b.dataset.v);else if(e.target===cd&&cdDown===cd)cd.close('no')});
 /* delete only after the customer is safely on the server: one transaction removes just that customer, then the Google Sheet is refreshed */
 async function del(c){
   const blocked=()=>busy?'Wait until the current upload finishes, then delete.'
@@ -395,10 +397,10 @@ function render(){
     const tr=document.createElement('tr');
     [r.sl,r.name+(r.c.wait?' (waiting to upload)':''),r.address,r.source,r.status,money(r.due),money(r.paid),money(r.cur)].forEach(v=>tr.insertCell().textContent=v);
     const act=document.createElement('div');act.className='acts';
-    const mk=(cls,label,svg,fn)=>{const b=document.createElement('button');b.type='button';b.className='ab '+cls;b.title=label;b.setAttribute('aria-label',label+': '+(r.name||'customer'));b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>';b.onclick=fn;return b};
+    const mk=(cls,label,svg,fn)=>{const b=document.createElement('button');b.type='button';b.className='sb '+cls;b.title=label;b.setAttribute('aria-label',label+': '+(r.name||'customer'));b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>'+label;b.onclick=fn;return b};
     act.append(
-      mk('edit','Edit','<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',()=>edit(r.c)),
-      mk('del','Delete','<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>',()=>del(r.c))
+      mk('','Edit','<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',()=>edit(r.c)),
+      mk('del','Delete','<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',()=>del(r.c))
     );
     tr.insertCell().append(act);return tr;
   });
