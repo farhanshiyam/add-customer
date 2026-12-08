@@ -49,6 +49,7 @@ th:nth-child(4),td:nth-child(4),th:nth-child(n+6),td:nth-child(n+6){text-align:c
 @media(prefers-color-scheme:dark){table,td{background:#1e1e1e;color:#e8e8e8}th{background:#2b2b2b;color:#e8e8e8}}
 dialog{margin:auto;padding:0;border:0;background:transparent;color:var(--text);width:min(520px,94vw);max-height:92vh}
 dialog::backdrop{background:transparent}
+#cdlg{width:min(340px,92vw)}#cdlg::backdrop{background:rgba(0,0,0,.45)}
 html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}dialog{overscroll-behavior:contain}
 dialog:focus{outline:none}dialog .panel{border-color:var(--strong);box-shadow:0 8px 32px rgba(0,0,0,.3)}
 dialog .grid{grid-template-columns:1fr}
@@ -156,6 +157,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
   </section>
 </div>
 <dialog id="dlg" tabindex="-1" aria-labelledby="title"></dialog>
+<dialog id="cdlg" aria-labelledby="cmsg"><div class="panel" style="padding:1rem 1.25rem"><p id="cmsg" style="margin:0 0 4px;font-weight:600"></p><p style="margin:0 0 14px;font-size:13px;color:var(--muted)">This cannot be undone.</p><div class="actions"><button type="button" class="btn" id="cno" onclick="this.closest('dialog').close('no')">Cancel</button><button type="button" class="btn" id="cyes" onclick="this.closest('dialog').close('yes')" style="color:var(--danger);border-color:var(--danger)">OK, delete</button></div></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span></footer>
 </main>
@@ -329,13 +331,18 @@ function edit(c){
   FORM.forEach(k=>fill(k,String(c[k]||'')));$('title').textContent='Edit Customer';$('note').readOnly=true;$('note').rows=5;
   gap.style.height=form.offsetHeight+'px';gap.hidden=!form.offsetHeight;form.replaceWith(gap);$('dlg').append(form);const y=scrollY;$('dlg').showModal();$('name').focus({preventScroll:true});scrollTo(0,y);
 }
-/* delete: only that customer is removed from the server (one transaction); entries still waiting on this phone are just dropped */
+/* delete only after the customer is safely on the server: one transaction removes just that customer, then the Google Sheet is refreshed */
 async function del(c){
-  if(busy)return toast('Wait until the current upload finishes, then delete.');
-  const nm=c.name||'this customer';
-  if(!confirm(`Delete ${nm}${c.phone?' ('+c.phone+')':''}?\nThis cannot be undone.`))return;
-  if(!list.some(x=>x.id===c.id)){setQueue(queue().filter(o=>o.id!==c.id));render();return toast('Deleted: '+nm)}
-  if(!loaded||!navigator.onLine||!auth.currentUser)return toast('Connect to the internet before deleting.');
+  const blocked=()=>busy?'Wait until the current upload finishes, then delete.'
+    :queue().some(o=>o.id===c.id)?'This customer is still waiting to upload. Delete after it is uploaded.'
+    :(!loaded||!navigator.onLine||!auth.currentUser)?'Connect to the internet before deleting.':'';
+  let m=blocked();if(m)return toast(m);
+  const cd=$('cdlg');
+  $('cmsg').textContent=`Delete ${c.name||'this customer'}${c.phone?' ('+c.phone+')':''}?`;
+  cd.returnValue='';
+  const ok=await new Promise(r=>{cd.addEventListener('close',()=>r(cd.returnValue==='yes'),{once:true});const y=scrollY;cd.showModal();scrollTo(0,y)});
+  if(!ok)return;
+  m=blocked();if(m)return toast(m);
   busy=true;
   try{
     say('Deleting…');
@@ -345,9 +352,8 @@ async function del(c){
       const arr=(snap.data().customers||[]).filter(x=>x.id!==c.id);
       tx.set(ref(),{customers:arr,customerCount:arr.length,updatedAt:serverTimestamp(),lastWriter:{id:WID,name:DEV,at:Date.now()}},{merge:true});
     });
-    setQueue(queue().filter(o=>o.id!==c.id));
     localStorage.setItem(SK,'1');
-    if(await sheet(true))say('Deleted: '+nm);
+    if(await sheet(true))say('Deleted: '+(c.name||'customer'));
   }catch(e){say('Delete failed: '+e.message,true);toast('Delete failed: '+e.message)}
   busy=false;render();flush();
 }
