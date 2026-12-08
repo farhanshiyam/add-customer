@@ -9,6 +9,8 @@
 <style>
 :root{--bg:#f4f5f7;--panel:#fff;--alt:#f6f8fa;--border:#d0d7de;--strong:#9ca3af;--text:#1f2328;--muted:#57606a;--primary:#1f4e79;--danger:#cf222e;--input:#fff;--focus:#0969da;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#14181f;--panel:#1a1e26;--alt:#20252d;--border:#2b3038;--strong:#434a54;--text:#e6edf3;--muted:#9ca7b3;--primary:#4a90c4;--danger:#e57373;--input:#14181f;--focus:#7cb8e8;color-scheme:dark}}
+:root{--gold:#d4a72c;--danger-bg:#ffebe9;--success:#1a7f37;--link:#0969da;--warning:#bf8700;--gc-blue:#3b6fe0;--gc-red:#e11d48;--gc-on:#fff;--sm-ease:cubic-bezier(.2,.8,.2,1)}
+@media(prefers-color-scheme:dark){:root{--danger-bg:#2e1c1d;--success:#5cb87a;--link:#7cb8e8;--warning:#d4a843;--gc-blue:#5b8cff;--gc-red:#fb7185;--gc-on:#08111f}}
 *{margin:0;padding:0;box-sizing:border-box}[hidden]{display:none!important}
 body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif}
 .top{background:var(--panel);border-bottom:3px solid var(--primary);padding:10px 14px}
@@ -27,8 +29,12 @@ input,select,textarea{width:100%;min-height:42px;padding:9px 12px;border:1px sol
 input:focus,select:focus,textarea:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(9,105,218,.15)}
 textarea{resize:vertical;min-height:60px}
 .actions{display:flex;justify-content:flex-end;gap:10px;grid-column:1/-1;margin-top:4px}
-.btn{padding:9px 16px;font-size:13px;font-weight:600;font-family:inherit;border:1px solid var(--border);border-radius:4px;background:var(--alt);color:var(--text);cursor:pointer}
-.btn.p{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn{--c1:var(--gc-blue);display:inline-block;padding:9px 16px;font-size:13px;font-weight:600;font-family:inherit;text-align:center;cursor:pointer;background:transparent;color:var(--c1);border:1.5px solid color-mix(in srgb,var(--c1) 55%,transparent);border-radius:8px;transition:background .2s,color .2s,border-color .2s,box-shadow .2s,transform .2s;-webkit-tap-highlight-color:transparent}
+.btn.dng{--c1:var(--gc-red)}
+.btn:hover{background:var(--c1);border-color:var(--c1);color:var(--gc-on);transform:translateY(-1px);box-shadow:0 6px 14px -8px var(--c1)}
+.btn:active{transform:translateY(0)}
+.btn:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.btn:disabled,.btn:disabled:hover{background:transparent;color:var(--c1);border-color:color-mix(in srgb,var(--c1) 55%,transparent);opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
 #status{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;overflow:hidden;font-size:13px;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:4px;padding:8px 12px}
 #status.bad{color:var(--danger);border-left-color:var(--danger)}
 #status #pct{display:none;font-variant-numeric:tabular-nums;font-weight:700;color:var(--primary)}
@@ -49,17 +55,31 @@ th:nth-child(4),td:nth-child(4),th:nth-child(n+6),td:nth-child(n+6){text-align:c
 @media(prefers-color-scheme:dark){table,td{background:#1e1e1e;color:#e8e8e8}th{background:#2b2b2b;color:#e8e8e8}}
 dialog{margin:auto;padding:0;border:0;background:transparent;color:var(--text);width:min(520px,94vw);max-height:92vh}
 dialog::backdrop{background:transparent}
-#cdlg{width:min(340px,92vw)}#cdlg::backdrop{background:rgba(0,0,0,.45)}
-#cdlg .btn{--f:var(--strong);background:linear-gradient(var(--f),var(--f)) no-repeat left/0 100%,var(--alt);transition:background-size .18s ease,color .18s}
-#cdlg .btn.dng{--f:var(--danger);color:var(--danger);border-color:var(--danger)}
-#cdlg .btn:active,#cdlg .btn.go{background-size:100% 100%}
-#cdlg .btn.dng:active,#cdlg .btn.dng.go{color:#fff}
+#cdlg{width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 32px);overflow:hidden;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.16);opacity:0;transform:translateY(6px);transition:transform .18s var(--sm-ease),opacity .16s ease,display .18s allow-discrete,overlay .18s allow-discrete}
+#cdlg[open]{opacity:1;transform:none}
+@starting-style{#cdlg[open]{opacity:0;transform:translateY(6px)}}
+#cdlg::backdrop{background:rgba(15,23,42,.18);opacity:0;transition:opacity .16s ease,display .16s allow-discrete,overlay .16s allow-discrete}
+#cdlg[open]::backdrop{opacity:1}
+@starting-style{#cdlg[open]::backdrop{opacity:0}}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--primary);color:#fff;font-size:14px;font-weight:700;border-bottom:3px solid var(--gold)}
+.mx{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0;border-radius:4px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:18px;line-height:1;cursor:pointer}
+.mx:hover{background:rgba(255,255,255,.22)}
+.mb{padding:20px;font-size:14px}
+.wb{border:1px solid var(--danger);background:var(--danger-bg);color:var(--danger);padding:12px 14px;font-size:13px;font-weight:600;border-radius:4px}
+.mf{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:14px 18px;border-top:1px solid var(--border);background:var(--alt)}
+@media(prefers-reduced-motion:reduce){#cdlg,#cdlg::backdrop{transition-duration:.01s}}
 html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}dialog{overscroll-behavior:contain}
 dialog:focus{outline:none}dialog .panel{border-color:var(--strong);box-shadow:0 8px 32px rgba(0,0,0,.3)}
 dialog .grid{grid-template-columns:1fr}
 .note{font-size:13px;background:#fff8c5;color:#4d3800;border:1px solid #d4a72c;border-radius:4px;padding:8px 12px}
-#toasts{position:fixed;top:10px;left:10px;right:10px;max-width:420px;margin-left:auto;display:flex;flex-direction:column;gap:6px;z-index:9;pointer-events:none}
-#toasts div{background:var(--panel);color:var(--text);border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:4px;padding:10px 12px;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+#toasts{position:fixed;top:10px;left:10px;right:10px;max-width:340px;margin-left:auto;display:flex;flex-direction:column;gap:8px;z-index:9;pointer-events:none}
+#toasts div{pointer-events:auto;cursor:pointer;background:var(--panel);color:var(--text);border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:6px;padding:12px 16px;font-size:13px;box-shadow:0 4px 12px rgba(31,35,40,.1);transition:transform .15s;animation:up .22s ease}
+#toasts div:hover{transform:translateX(-3px)}
+#toasts .success{border-left-color:var(--success);color:var(--success)}
+#toasts .error{border-left-color:var(--danger);color:var(--danger)}
+#toasts .info{border-left-color:var(--link);color:var(--link)}
+#toasts .warning{border-left-color:var(--warning);color:var(--warning)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .side{position:fixed;inset:0 auto 0 0;width:64px;background:var(--panel);border-right:1px solid var(--border);z-index:5;display:none;flex-direction:column;overflow:hidden auto;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
 body.has-side{padding-left:64px}body.has-side .side{display:flex}body.has-side .top{display:none}
 .nav{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:44px;flex:none;border:0;border-radius:8px;background:none;color:var(--text);font-family:inherit;font-size:14.5px;font-weight:500;cursor:pointer}
@@ -76,7 +96,6 @@ html:not(.can-install) #install{display:none}html:not(.can-install) #out{margin-
 #app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=bak]>[data-view=bak]{display:block}
 textarea[readonly]{background:var(--alt);color:var(--muted)}
 #eye{position:absolute;right:2px;top:2px;bottom:2px;width:40px;border:0;background:none;color:var(--muted);cursor:pointer}
-#signBtn:disabled{opacity:.65}
 td .acts{display:flex;gap:6px;white-space:nowrap}
 td .ab{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;cursor:pointer;text-decoration:none;background:color-mix(in srgb,currentColor 11%,transparent);transition:background .15s,transform .1s}
 td .ab:hover{background:color-mix(in srgb,currentColor 22%,transparent)}
@@ -120,14 +139,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
   <div class="pb grid">
     <div class="g full"><label for="email">Email</label><input id="email" type="email" required autocomplete="username" autocapitalize="none"></div>
     <div class="g full"><label for="pass">Password</label><div style="position:relative"><input id="pass" type="password" required autocomplete="current-password" style="padding-right:44px"><button type="button" id="eye" aria-label="Show password"><i class="fas fa-eye"></i></button></div></div>
-    <div class="actions"><button type="button" class="btn" id="reset">Set or forgot password</button><button class="btn p" id="signBtn">Sign in</button></div>
+    <div class="actions"><button type="button" class="btn" id="reset">Set or forgot password</button><button class="btn" id="signBtn">Sign in</button></div>
   </div>
 </form>
 <form class="panel" id="forgot" hidden>
   <div class="ph"><i class="fas fa-key"></i>Set or forgot password</div>
   <div class="pb grid">
     <div class="g full"><label for="femail">Email</label><input id="femail" type="email" required autocomplete="username" autocapitalize="none"></div>
-    <div class="actions"><button type="button" class="btn" id="back">Back to sign in</button><button class="btn p" id="send">Send reset link</button></div>
+    <div class="actions"><button type="button" class="btn" id="back">Back to sign in</button><button class="btn" id="send">Send reset link</button></div>
   </div>
 </form>
 <div id="app" data-v="add" hidden style="display:flex;flex-direction:column;gap:12px">
@@ -143,7 +162,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
       <div class="g"><label for="due">Total Due Amount</label><input id="due" type="number" inputmode="numeric" min="0" step="1"></div>
       <div class="g"><label for="paid">Paid Amount</label><input id="paid" type="number" inputmode="numeric" min="0" step="1"></div>
       <div class="g full"><label for="note">Notes</label><textarea id="note" rows="2"></textarea></div>
-      <div class="actions"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn p">Save Customer</button></div>
+      <div class="actions"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn">Save Customer</button></div>
     </div>
   </form>
   <section class="panel" data-view="reg">
@@ -155,13 +174,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
     <div class="ph"><i class="fas fa-database"></i>Backup / Restore</div>
     <div class="pb grid">
       <div class="g full"><label>Download Backup (customers only)</label><small style="color:var(--muted)">Creates a one-time JSON file from the cloud data. Invoice data is not included.</small>
-        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn p" id="dl"><i id="dli" class="fas fa-download"></i> <span id="dlt">Download Backup</span></button><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1yYuczLULObc0TrnQ3XlInfD8MH08POfs?usp=drive_link"><i class="fab fa-google-drive"></i> Open Drive Backup</a></div></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="dl"><i id="dli" class="fas fa-download"></i> <span id="dlt">Download Backup</span></button><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1yYuczLULObc0TrnQ3XlInfD8MH08POfs?usp=drive_link"><i class="fab fa-google-drive"></i> Open Drive Backup</a></div></div>
       <div class="g full"><label for="file">Restore from Backup</label><input id="file" type="file" accept=".json,application/json"><div id="preview" style="font-size:13px"></div></div>
     </div>
   </section>
 </div>
 <dialog id="dlg" tabindex="-1" aria-labelledby="title"></dialog>
-<dialog id="cdlg" aria-labelledby="cmsg"><div class="panel" style="padding:1rem 1.25rem"><p id="cmsg" style="margin:0 0 4px;font-weight:600"></p><p style="margin:0 0 14px;font-size:13px;color:var(--muted)">This cannot be undone.</p><div class="actions"><button type="button" class="btn" data-v="no">Cancel</button><button type="button" class="btn dng" data-v="yes">OK, delete</button></div></div></dialog>
+<dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct">Delete Customer</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no">Cancel</button><button type="button" class="btn dng" data-v="yes">Delete Customer</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span></footer>
 </main>
@@ -242,7 +261,7 @@ function stamp(ms){
   return `${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}, ${two(d.getHours()%12||12)}:${two(d.getMinutes())} ${d.getHours()>=12?'PM':'AM'}`;
 }
 const entry=(at,type,amount,note)=>({date:stamp(at),ts:at,device:DEV,type,amount,note});
-function toast(t){const d=document.createElement('div');d.textContent=t;$('toasts').append(d);setTimeout(()=>d.remove(),9000)}
+function toast(t,type='info',ms=4000){const d=document.createElement('div');d.className=type;d.textContent=t;d.onclick=()=>d.remove();$('toasts').append(d);setTimeout(()=>d.remove(),ms)}
 
 /* one queued entry applied to one customer; money changes are added to the newest figures, as the main app merges them */
 function apply(old,op,log){
@@ -335,25 +354,21 @@ function edit(c){
   FORM.forEach(k=>fill(k,String(c[k]||'')));$('title').textContent='Edit Customer';$('note').readOnly=true;$('note').rows=5;
   gap.style.height=form.offsetHeight+'px';gap.hidden=!form.offsetHeight;form.replaceWith(gap);$('dlg').append(form);const y=scrollY;$('dlg').showModal();$('name').focus({preventScroll:true});scrollTo(0,y);
 }
-/* OK / Cancel: the pressed button fills with colour, then the card closes */
-$('cdlg').addEventListener('click',e=>{
-  const b=e.target.closest('button'),cd=e.currentTarget;
-  if(!b||cd.dataset.b)return;
-  cd.dataset.b=1;b.classList.add('go');
-  setTimeout(()=>{cd.close(b.dataset.v);b.classList.remove('go');delete cd.dataset.b},180);
-});
+/* Cancel / close / Delete Customer: the card fades out like the main app's modal */
+$('cdlg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)e.currentTarget.close(b.dataset.v)});
 /* delete only after the customer is safely on the server: one transaction removes just that customer, then the Google Sheet is refreshed */
 async function del(c){
   const blocked=()=>busy?'Wait until the current upload finishes, then delete.'
     :queue().some(o=>o.id===c.id)?'This customer is still waiting to upload. Delete after it is uploaded.'
     :(!loaded||!navigator.onLine||!auth.currentUser)?'Connect to the internet before deleting.':'';
-  let m=blocked();if(m)return toast(m);
+  let m=blocked();if(m)return toast(m,'warning');
   const cd=$('cdlg');
-  $('cmsg').textContent=`Delete ${c.name||'this customer'}${c.phone?' ('+c.phone+')':''}?`;
+  const nm=document.createElement('strong');nm.textContent=c.name||'this customer';
+  $('cmsg').replaceChildren('Are you sure you want to delete ',nm,'? This cannot be undone.');
   cd.returnValue='';
   const ok=await new Promise(r=>{cd.addEventListener('close',()=>r(cd.returnValue==='yes'),{once:true});const y=scrollY;cd.showModal();scrollTo(0,y)});
   if(!ok)return;
-  m=blocked();if(m)return toast(m);
+  m=blocked();if(m)return toast(m,'warning');
   busy=true;
   try{
     say('Deleting…');
@@ -364,8 +379,8 @@ async function del(c){
       tx.set(ref(),{customers:arr,customerCount:arr.length,updatedAt:serverTimestamp(),lastWriter:{id:WID,name:DEV,at:Date.now()}},{merge:true});
     });
     localStorage.setItem(SK,'1');
-    if(await sheet(true))say('Deleted: '+(c.name||'customer'));
-  }catch(e){say('Delete failed: '+e.message,true);toast('Delete failed: '+e.message)}
+    if(await sheet(true)){say('Server connected');toast('Customer deleted.','success')}
+  }catch(e){say('Delete failed: '+e.message,true);toast('Delete failed: '+e.message,'error')}
   busy=false;render();flush();
 }
 function render(){
@@ -585,7 +600,7 @@ $('file').onchange=async e=>{
     if(!Array.isArray(data)||!data.length||!data.every(c=>c&&c.name&&c.id))throw 0;
   }catch(x){box.textContent='Invalid backup file.';return}
   const b=document.createElement('button');
-  b.type='button';b.className='btn p';b.textContent='Confirm Restore';b.style.marginLeft='8px';
+  b.type='button';b.className='btn';b.textContent='Confirm Restore';b.style.marginLeft='8px';
   box.append(`Found ${data.length} customers.`,b);
   b.onclick=async()=>{
     if(!loaded||!navigator.onLine)return toast('Connect to the internet before restoring.');
@@ -604,7 +619,7 @@ $('file').onchange=async e=>{
       box.replaceChildren();$('file').value='';
       toast('Data restored to cloud.');
       await sheet();
-    }catch(x){b.disabled=false;toast('Restore failed: '+x.message)}
+    }catch(x){b.disabled=false;toast('Restore failed: '+x.message,'error')}
     busy=false;flush();
   };
 };
