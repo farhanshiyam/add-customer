@@ -12,6 +12,29 @@
 :root{--gold:#d4a72c;--danger-bg:#ffebe9;--success:#1a7f37;--link:#0969da;--warning:#bf8700;--gc-blue:#3b6fe0;--gc-red:#e11d48;--gc-on:#fff;--sm-ease:cubic-bezier(.2,.8,.2,1)}
 @media(prefers-color-scheme:dark){:root{--danger-bg:#2e1c1d;--success:#5cb87a;--link:#7cb8e8;--warning:#d4a843;--gc-blue:#5b8cff;--gc-red:#fb7185;--gc-on:#08111f}}
 *{margin:0;padding:0;box-sizing:border-box}[hidden]{display:none!important}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none}
+#printArea{display:none}
+@media print{
+@page{size:A4 landscape;margin:12mm}
+html,body{background:#fff!important}
+body>*:not(#printArea){display:none!important}
+#printArea{display:block;color:#000;font:11px/1.35 Arial,Helvetica,sans-serif}
+.rp-head{border-bottom:2px solid #1f4e79;padding-bottom:6px;margin-bottom:10px}
+.rp-title{font-size:18px;font-weight:700;color:#1f4e79}
+.rp-sub{font-size:13px;font-weight:700;margin-top:2px}
+.rp-date{font-size:10px;color:#555;margin-top:2px}
+.rp-sum{display:flex;gap:10px;margin-bottom:10px}
+.rp-sum div{flex:1;border:1px solid #bbb;padding:6px 8px}
+.rp-sum span{display:block;font-size:10px;color:#555}.rp-sum b{font-size:14px}
+.rp-tbl{width:100%;border-collapse:collapse}
+.rp-tbl th,.rp-tbl td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
+.rp-tbl th{background:#e8eef5;font-size:10.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp-tbl .n{text-align:right;white-space:nowrap}
+.rp-tbl thead{display:table-header-group}.rp-tbl tfoot{display:table-row-group}.rp-tbl tr{break-inside:avoid}
+.rp-tbl tfoot td{font-weight:700;background:#f3f3f3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif}
 .top{background:var(--panel);border-bottom:3px solid var(--primary);padding:10px 14px}
 .top div{max-width:960px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -27,6 +50,9 @@ main:has(#app:not([hidden])){max-width:none}
 label{font-size:13px;font-weight:600}label em{color:var(--danger);font-style:normal}
 input,select,textarea{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--strong);border-radius:4px;font-size:14px;font-family:inherit;background:var(--input);color:var(--text);outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(9,105,218,.15)}
+#addressBox label,#sourceBox label{color:var(--danger)}
+#addressOther,#sourceOther{border:1.5px solid var(--danger);background:var(--danger-bg)}
+#addressOther:focus,#sourceOther:focus{border-color:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 22%,transparent)}
 textarea{resize:vertical;min-height:60px}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -181,7 +207,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
     <div class="ph"><i class="fas fa-database"></i>Backup / Restore</div>
     <div class="pb grid">
       <div class="g full"><label>Download Backup (customers only)</label><small style="color:var(--muted)">Creates a one-time JSON file from the cloud data. Invoice data is not included.</small>
-        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="dl"><i id="dli" class="fas fa-download"></i> <span id="dlt">Download Backup</span></button><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1yYuczLULObc0TrnQ3XlInfD8MH08POfs?usp=drive_link"><i class="fab fa-google-drive"></i> Open Drive Backup</a></div></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="dl"><i id="dli" class="fas fa-download"></i> <span id="dlt">Download Backup</span></button><button type="button" class="btn" id="pdf"><i class="fas fa-file-pdf"></i> Download PDF Report</button><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1yYuczLULObc0TrnQ3XlInfD8MH08POfs?usp=drive_link"><i class="fab fa-google-drive"></i> Open Drive Backup</a></div></div>
       <div class="g full"><label for="file">Restore from Backup</label><input id="file" type="file" accept=".json,application/json"><div id="preview" style="font-size:13px"></div></div>
     </div>
   </section>
@@ -189,6 +215,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
 <dialog id="dlg" tabindex="-1" autofocus aria-labelledby="title"></dialog>
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct">Delete Customer</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no">Cancel</button><button type="button" class="btn dng" data-v="yes">Delete Customer</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
+<div id="printArea" aria-hidden="true"></div>
 <footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span></footer>
 </main>
 <script>
@@ -245,7 +272,7 @@ const say=(t,bad)=>PG.say(t,bad);
 /* Loading % also shown in the Customer Register (empty table) and on the Download Backup button until data is loaded */
 function ui(){
   const ld=!loaded&&PG.on(),l=$('ld');
-  $('dl').disabled=ld;
+  $('dl').disabled=ld;$('pdf').disabled=ld;
   $('dli').className=ld?'fas fa-circle-notch fa-spin':'fas fa-download';
   $('dlt').textContent=ld?`Loading… ${PG.pct()}%`:'Download Backup';
   if(l)l.textContent=ld?`${PG.label()} ${PG.pct()}%`:'Could not load customers.';
@@ -598,6 +625,32 @@ $('dl').onclick=()=>{
   if(!loaded)return toast('Customer data is not loaded yet.');
   download(list,'RGCE_SparkDesk_Backup');
   toast(queue().length?'Backup downloaded. Entries still waiting to upload are not in it.':'Backup downloaded.');
+};
+/* PDF report: the register is laid out in a hidden print area, then the browser's "Save as PDF" makes the file (same way as the main app) */
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+$('pdf').onclick=()=>{
+  if(!loaded)return toast('Customer data is not loaded yet.');
+  const rows=view().map(row);
+  if(!rows.length)return toast('No customers to report.');
+  const sum=k=>rows.reduce((t,r)=>t+r[k],0),d=new Date();
+  const head=el('div','rp-head'),box=el('div','rp-sum'),t=el('table','rp-tbl');
+  head.append(el('div','rp-title','Roza Gift Corner & Electric'),el('div','rp-sub','Customer Report'),
+    el('div','rp-date','Generated: '+d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})));
+  [['Customers',rows.length],['Total Due',money(sum('due'))||'0'],['Total Paid',money(sum('paid'))||'0'],['Current Due',money(sum('cur'))||'0']]
+    .forEach(([k,v])=>{const b=el('div');b.append(el('span','',k),el('b','',v));box.append(b)});
+  const hr=t.createTHead().insertRow();
+  ['SL','Customer Name','Phone','Address','Source','Status','Total Due','Total Paid','Current Due'].forEach((x,i)=>hr.append(el('th',i>5?'n':'',x)));
+  const tb=t.createTBody();
+  rows.forEach(r=>{const tr=tb.insertRow();
+    [r.sl,r.name+(r.c.wait?' (waiting to upload)':''),r.c.phone||'',r.address,r.source,r.status,money(r.due),money(r.paid),money(r.cur)]
+      .forEach((v,i)=>{const c=tr.insertCell();c.textContent=v;if(i>5)c.className='n'})});
+  const tr=t.createTFoot().insertRow(),tc=tr.insertCell();tc.colSpan=6;tc.textContent='Total';
+  ['due','paid','cur'].forEach(k=>{const c=tr.insertCell();c.className='n';c.textContent=money(sum(k))||'0'});
+  const pa=$('printArea'),old=document.title;
+  pa.replaceChildren(head,box,t);
+  document.title='RGCE_Customer_Report_'+d.toISOString().slice(0,10);
+  addEventListener('afterprint',()=>{document.title=old;pa.replaceChildren()},{once:true});
+  setTimeout(()=>{try{window.print()}catch(e){toast('Print failed.','error')}},150);
 };
 $('file').onchange=async e=>{
   const box=$('preview'),file=e.target.files[0];
