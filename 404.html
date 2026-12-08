@@ -186,7 +186,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
     </div>
   </section>
 </div>
-<dialog id="dlg" tabindex="-1" aria-labelledby="title"></dialog>
+<dialog id="dlg" tabindex="-1" autofocus aria-labelledby="title"></dialog>
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct">Delete Customer</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no">Cancel</button><button type="button" class="btn dng" data-v="yes">Delete Customer</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span></footer>
@@ -359,7 +359,7 @@ const gap=document.createElement('div');
 function edit(c){
   draft=FORM.map(val);editId=c.id;orig=c;
   FORM.forEach(k=>fill(k,String(c[k]||'')));$('title').textContent='Edit Customer';$('note').readOnly=true;$('note').rows=5;
-  gap.style.height=form.offsetHeight+'px';gap.hidden=!form.offsetHeight;form.replaceWith(gap);$('dlg').append(form);const y=scrollY;$('dlg').showModal();$('name').focus({preventScroll:true});scrollTo(0,y);
+  gap.style.height=form.offsetHeight+'px';gap.hidden=!form.offsetHeight;form.replaceWith(gap);$('dlg').append(form);const y=scrollY;$('dlg').showModal();$('dlg').focus({preventScroll:true});scrollTo(0,y);
 }
 /* Cancel / close / Delete Customer / tap outside: the card fades out like the main app's modal */
 let cdDown=null;
