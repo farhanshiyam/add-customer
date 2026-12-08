@@ -37,6 +37,7 @@ textarea{resize:vertical;min-height:60px}
 #status.prog #bar,#status.fin #bar{display:block}
 #status.fin{border-left-color:#1a7f37}#status.fin #bar{background:#1a7f37}
 #status.fin.fade #bar{opacity:0}
+main:has(#app[data-v=add]:not([hidden])) #status #pct,main:has(#app[data-v=add]:not([hidden])) #status #bar{display:none}
 .tw{overflow-x:auto;margin-top:12px}
 table{width:100%;border-collapse:collapse;font-size:11pt;background:#fff;color:#000}
 th,td{border:1px solid #7a7a7a;padding:4px 8px;text-align:left;vertical-align:top}
@@ -49,6 +50,10 @@ th:nth-child(4),td:nth-child(4),th:nth-child(n+6),td:nth-child(n+6){text-align:c
 dialog{margin:auto;padding:0;border:0;background:transparent;color:var(--text);width:min(520px,94vw);max-height:92vh}
 dialog::backdrop{background:transparent}
 #cdlg{width:min(340px,92vw)}#cdlg::backdrop{background:rgba(0,0,0,.45)}
+#cdlg .btn{--f:var(--strong);background:linear-gradient(var(--f),var(--f)) no-repeat left/0 100%,var(--alt);transition:background-size .18s ease,color .18s}
+#cdlg .btn.dng{--f:var(--danger);color:var(--danger);border-color:var(--danger)}
+#cdlg .btn:active,#cdlg .btn.go{background-size:100% 100%}
+#cdlg .btn.dng:active,#cdlg .btn.dng.go{color:#fff}
 html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}dialog{overscroll-behavior:contain}
 dialog:focus{outline:none}dialog .panel{border-color:var(--strong);box-shadow:0 8px 32px rgba(0,0,0,.3)}
 dialog .grid{grid-template-columns:1fr}
@@ -156,7 +161,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
   </section>
 </div>
 <dialog id="dlg" tabindex="-1" aria-labelledby="title"></dialog>
-<dialog id="cdlg" aria-labelledby="cmsg"><div class="panel" style="padding:1rem 1.25rem"><p id="cmsg" style="margin:0 0 4px;font-weight:600"></p><p style="margin:0 0 14px;font-size:13px;color:var(--muted)">This cannot be undone.</p><div class="actions"><button type="button" class="btn" onclick="this.closest('dialog').close('no')">Cancel</button><button type="button" class="btn" onclick="this.closest('dialog').close('yes')" style="color:var(--danger);border-color:var(--danger)">OK, delete</button></div></div></dialog>
+<dialog id="cdlg" aria-labelledby="cmsg"><div class="panel" style="padding:1rem 1.25rem"><p id="cmsg" style="margin:0 0 4px;font-weight:600"></p><p style="margin:0 0 14px;font-size:13px;color:var(--muted)">This cannot be undone.</p><div class="actions"><button type="button" class="btn" data-v="no">Cancel</button><button type="button" class="btn dng" data-v="yes">OK, delete</button></div></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span></footer>
 </main>
@@ -330,6 +335,13 @@ function edit(c){
   FORM.forEach(k=>fill(k,String(c[k]||'')));$('title').textContent='Edit Customer';$('note').readOnly=true;$('note').rows=5;
   gap.style.height=form.offsetHeight+'px';gap.hidden=!form.offsetHeight;form.replaceWith(gap);$('dlg').append(form);const y=scrollY;$('dlg').showModal();$('name').focus({preventScroll:true});scrollTo(0,y);
 }
+/* OK / Cancel: the pressed button fills with colour, then the card closes */
+$('cdlg').addEventListener('click',e=>{
+  const b=e.target.closest('button'),cd=e.currentTarget;
+  if(!b||cd.dataset.b)return;
+  cd.dataset.b=1;b.classList.add('go');
+  setTimeout(()=>{cd.close(b.dataset.v);b.classList.remove('go');delete cd.dataset.b},180);
+});
 /* delete only after the customer is safely on the server: one transaction removes just that customer, then the Google Sheet is refreshed */
 async function del(c){
   const blocked=()=>busy?'Wait until the current upload finishes, then delete.'
