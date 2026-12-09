@@ -140,6 +140,13 @@ td .sb:focus-visible{outline:2px solid var(--c1);outline-offset:-4px;border-radi
 @media(prefers-reduced-motion:reduce){td .sb,td .sb svg{transition:none}}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
+/* feature access set in the admin app: html[data-no] lists the turned-off features */
+html[data-no~="add"] [data-go="add"],html[data-no~="reg"] [data-go="reg"],html[data-no~="bak"] [data-go="bak"],
+html[data-no~="edit"] .acts button[title="Edit"],html[data-no~="del"] .acts button[title="Delete"],
+html[data-no~="dl"] #dl,html[data-no~="pdf"] #pdf,html[data-no~="drive"] a[href*="drive.google.com"],
+html[data-no~="restore"] label[for="file"],html[data-no~="restore"] #file,html[data-no~="restore"] #preview,
+html[data-no~="save"] #saveBtn,html[data-no~="install"] #install,html[data-no~="out"] #out{display:none!important}
+html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
 </style>
 <script>
 (function(){
@@ -195,7 +202,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
       <div class="g"><label for="due">Total Due Amount</label><input id="due" type="number" inputmode="numeric" min="0" step="1"></div>
       <div class="g"><label for="paid">Paid Amount</label><input id="paid" type="number" inputmode="numeric" min="0" step="1"></div>
       <div class="g full"><label for="note">Notes</label><textarea id="note" rows="2"></textarea></div>
-      <div class="actions"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn">Save Customer</button></div>
+      <div class="actions"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn" id="saveBtn">Save Customer</button></div>
     </div>
   </form>
   <section class="panel" data-view="reg">
@@ -384,6 +391,7 @@ function row(c,i){
 let draft=null,orig=null;
 const gap=document.createElement('div');
 function edit(c){
+  if(!can('edit'))return denied();
   draft=FORM.map(val);editId=c.id;orig=c;
   FORM.forEach(k=>fill(k,String(c[k]||'')));$('title').textContent='Edit Customer';$('note').readOnly=true;$('note').rows=5;
   gap.style.height=form.offsetHeight+'px';gap.hidden=!form.offsetHeight;form.replaceWith(gap);$('dlg').append(form);const y=scrollY;$('dlg').showModal();$('dlg').focus({preventScroll:true});scrollTo(0,y);
@@ -394,6 +402,7 @@ $('cdlg').addEventListener('pointerdown',e=>{cdDown=e.target});
 $('cdlg').addEventListener('click',e=>{const cd=e.currentTarget,b=e.target.closest('button');if(b)cd.close(b.dataset.v);else if(e.target===cd&&cdDown===cd)cd.close('no')});
 /* delete only after the customer is safely on the server: one transaction removes just that customer, then the Google Sheet is refreshed */
 async function del(c){
+  if(!can('del'))return denied();
   const blocked=()=>busy?'Wait until the current upload finishes, then delete.'
     :queue().some(o=>o.id===c.id)?'This customer is still waiting to upload. Delete after it is uploaded.'
     :(!loaded||!navigator.onLine||!auth.currentUser)?'Connect to the internet before deleting.':'';
@@ -517,6 +526,7 @@ async function sheet(quiet){
 $('name').oninput=e=>{const p=e.target.selectionStart;e.target.value=title(e.target.value);e.target.setSelectionRange(p,p)};
 $('f').onsubmit=e=>{
   e.preventDefault();
+  if(!can(editId?'edit':'save'))return denied();
   const data={};FIELDS.forEach(k=>data[k]=val(k));
   data.name=title(data.name);
   if(!data.name)return say('Enter the customer name.',true);
@@ -581,11 +591,56 @@ $('forgot').onsubmit=e=>{
     .catch(x=>say('Could not send: '+x.code,true))
     .finally(()=>$('send').disabled=false);
 };
-$('out').onclick=()=>signOut(auth);
+$('out').onclick=()=>can('out')?signOut(auth):denied();
 addEventListener('online',flush);
 /* same register design switch as the main app (set in the admin app) */
 onSnapshot(doc(db,'site_public','ui-style'),x=>{document.documentElement.dataset.regStyle=(x.data()&&x.data().registerStyle)||'word'},()=>{});
+
+/* Feature access set in the admin app (Site controls > Add Customer access): public doc site_public/access-add-customer.
+   Missing or unreachable = everything stays allowed. The last copy is kept on this phone so it also works offline. */
+const AK='rgce_entry_access',AREST='https://firestore.googleapis.com/v1/projects/rgce-sparkdesk-2/databases/(default)/documents/site_public/access-add-customer?key=AIzaSyCZOUCY2_19d6g5pnuVmEi1prfc-wBeN9w';
+const can=k=>!(document.documentElement.dataset.no||'').split(' ').includes(k);
+const denied=()=>toast('This feature is turned off by the admin.','warning');
+function lockUi(off,msg){
+  let b=$('lockBox');
+  if(!off){if(b)b.style.display='none';return}
+  if(!b){
+    b=document.createElement('div');b.id='lockBox';b.setAttribute('role','alertdialog');
+    b.style.cssText='position:fixed;inset:0;z-index:9999;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--bg,#fff);color:var(--text,#111);font-weight:600';
+    b.innerHTML='<div style="font-size:42px" aria-hidden="true">\u{1F512}</div><div id="lockTxt" style="max-width:420px;line-height:1.5"></div><button type="button" class="btn" id="lockOut">Sign out</button>';
+    document.body.append(b);$('lockOut').onclick=()=>signOut(auth);
+  }
+  b.style.display='flex';$('lockTxt').textContent=msg||'This app is temporarily closed by the admin.';
+}
+function applyAccess(d){
+  d=d||{};const f=d.f||{},off=Object.keys(f).filter(k=>f[k]===false);
+  document.documentElement.dataset.no=off.join(' ');
+  const allOff=['add','reg','bak'].every(k=>off.includes(k));
+  lockUi(!!(d.master&&d.master.off)||allOff,(d.master&&d.master.off&&d.master.msg)||'');
+  try{const v=$('app').dataset.v;if(v&&!can(v))show(v)}catch(e){}
+}
+function setAccess(d,save){
+  if(save){try{d?localStorage.setItem(AK,JSON.stringify(d)):localStorage.removeItem(AK)}catch(e){}}
+  applyAccess(d);
+}
+try{applyAccess(JSON.parse(localStorage.getItem(AK)||'null'))}catch(e){}
+function accessRest(j){
+  const m=j&&j.fields&&j.fields.master&&j.fields.master.mapValue&&j.fields.master.mapValue.fields||{},ff=j&&j.fields&&j.fields.f&&j.fields.f.mapValue&&j.fields.f.mapValue.fields||{},f={};
+  Object.keys(ff).forEach(k=>{if(ff[k].booleanValue!==undefined)f[k]=ff[k].booleanValue});
+  return {master:{off:!!(m.off&&m.off.booleanValue),msg:(m.msg&&m.msg.stringValue)||''},f};
+}
+function accessPull(){
+  if(!/^https?:$/.test(location.protocol))return;
+  fetch(AREST,{cache:'no-store'}).then(r=>r.status===404?{missing:1}:r.ok?r.json():null).then(j=>{if(!j)return;j.missing?setAccess(null,true):setAccess(accessRest(j),true)}).catch(()=>{});
+}
+accessPull();addEventListener('focus',accessPull);addEventListener('online',accessPull);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)accessPull()});
+try{onSnapshot(doc(db,'site_public','access-add-customer'),sn=>{
+  if(!sn.exists())return setAccess(null,true);
+  const d=sn.data()||{};setAccess({master:{off:!!(d.master&&d.master.off),msg:(d.master&&d.master.msg)||''},f:d.f||{}},true);
+},()=>{})}catch(e){}
 $('install').onclick=()=>{
+  if(!can('install'))return denied();
   const e=window.installEvent;if(!e)return;
   e.prompt();window.installEvent=null;document.documentElement.classList.remove('can-install');
 };
@@ -596,6 +651,7 @@ $('burger').onclick=()=>document.body.classList.toggle('side-open');
 const PAGES={add:['add','Add Customer'],reg:['register','Customer Register'],bak:['backup','Backup / Restore']};
 const BASE=location.pathname.replace(/\/(add|register|backup|reset|index\.html|404\.html)?\/?$/,'/');
 function show(v){
+  if(!can(v)){const n=['add','reg','bak'].find(can);if(n){v=n;history.replaceState(null,'',BASE+PAGES[n][0])}}
   $('app').dataset.v=v;
   document.title=PAGES[v][1]+' | RGCE';
   document.querySelectorAll('[data-go]').forEach(x=>x.toggleAttribute('aria-current',x.dataset.go===v));
@@ -622,6 +678,7 @@ function download(data,name){
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 $('dl').onclick=()=>{
+  if(!can('dl'))return denied();
   if(!loaded)return toast('Customer data is not loaded yet.');
   download(list,'RGCE_SparkDesk_Backup');
   toast(queue().length?'Backup downloaded. Entries still waiting to upload are not in it.':'Backup downloaded.');
@@ -629,6 +686,7 @@ $('dl').onclick=()=>{
 /* PDF report: the register is laid out in a hidden print area, then the browser's "Save as PDF" makes the file (same way as the main app) */
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 $('pdf').onclick=()=>{
+  if(!can('pdf'))return denied();
   if(!loaded)return toast('Customer data is not loaded yet.');
   const rows=view().map(row);
   if(!rows.length)return toast('No customers to report.');
@@ -653,6 +711,7 @@ $('pdf').onclick=()=>{
   setTimeout(()=>{try{window.print()}catch(e){toast('Print failed.','error')}},150);
 };
 $('file').onchange=async e=>{
+  if(!can('restore')){e.target.value='';return denied()}
   const box=$('preview'),file=e.target.files[0];
   box.replaceChildren();
   if(!file)return;
