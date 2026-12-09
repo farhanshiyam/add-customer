@@ -938,6 +938,7 @@ $('dl').onclick=()=>{
   if(!can('dl'))return denied();
   if(!loaded)return toast('Customer data is not loaded yet.');
   download(list,'RGCE_SparkDesk_Backup');
+  dlLog('backup',{rows:list.length,file:'RGCE_SparkDesk_Backup_'+new Date().toISOString().slice(0,10)+'.json'});
   toast(queue().length?'Backup downloaded. Entries still waiting to upload are not in it.':'Backup downloaded.');
 };
 /* PDF report: the register is laid out in a hidden print area, then the browser's "Save as PDF" makes the file (same way as the main app) */
@@ -947,6 +948,7 @@ const printReport=()=>{
   if(!loaded)return toast('Customer data is not loaded yet.');
   const rows=view().map(row);
   if(!rows.length)return toast('No customers to report.');
+  dlLog('pdf-print',{rows:rows.length});
   const sum=k=>rows.reduce((t,r)=>t+r[k],0),d=new Date();
   const head=el('div','rp-head'),box=el('div','rp-sum'),t=el('table','rp-tbl');
   head.append(el('div','rp-title','Roza Gift Corner & Electric'),el('div','rp-sub','Customer Report'),
@@ -1018,6 +1020,42 @@ async function rpPublish(rid,snap){
 }
 const rpOnlineLast=()=>'<table style="width:100%;max-width:320px;margin-left:auto;border-collapse:collapse;font-size:12px;">'+['Total Due','Total Paid','Total Outstanding'].map((l,i)=>{const last=i===2,b='border-bottom:1px '+(last?'solid':'dotted')+' var(--border);';return '<tr><td style="padding:6px 8px;'+b+(last?'font-weight:800;':'')+'">'+l+'</td><td style="padding:6px 8px;'+b+'text-align:right;">&nbsp;</td></tr>'}).join('')+'</table>'
   +'<div style="margin-top:8px;padding:12px 14px;border:1px dashed var(--border);border-radius:8px;background:var(--panel-alt);color:var(--muted);font-size:12px;font-weight:700;text-align:center;">Total amounts are confidential and protected from public disclosure.</div>';
+/* ---- download log: every PDF / backup download is recorded in Firestore (download_logs) and shown in the admin app > Download Log ---- */
+const DL_Q='rgce_dl_queue',DL_ID='rgce_dev_id';
+const dlQ=()=>{try{return JSON.parse(localStorage.getItem(DL_Q)||'[]')}catch(e){return []}};
+const dlQs=q=>{try{localStorage.setItem(DL_Q,JSON.stringify(q.slice(-100)))}catch(e){}};
+const dlHex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
+function dlDevId(){try{let v=localStorage.getItem(DL_ID);if(!v){v='d'+dlHex(5);localStorage.setItem(DL_ID,v)}return v}catch(e){return 'dnols'}}
+async function dlDevice(){
+  const n=navigator,o={ua:String(n.userAgent||'').slice(0,300),platform:'',model:'',osVer:'',browser:'',screen:(screen.width||0)+'x'+(screen.height||0),dpr:window.devicePixelRatio||1,lang:n.language||'',tz:'',pwa:false,mem:n.deviceMemory||0,cores:n.hardwareConcurrency||0};
+  try{o.tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+  try{o.pwa=!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)}catch(e){}
+  try{const u=n.userAgentData;if(u){o.platform=u.platform||'';o.browser=(u.brands||[]).filter(b=>!/not.?a.?brand/i.test(b.brand)).map(b=>b.brand+' '+b.version).join(', ');const h=await u.getHighEntropyValues(['model','platformVersion']);o.model=h.model||'';o.osVer=h.platformVersion||''}}catch(e){}
+  return o;
+}
+let dlBusy=false;
+async function dlFlush(){
+  if(dlBusy||!navigator.onLine||!auth.currentUser)return;
+  let q=dlQ();if(!q.length)return;dlBusy=true;
+  try{
+    while(q.length){
+      const it=q[0],d=Object.assign({},it.d,{uid:auth.currentUser.uid,email:auth.currentUser.email||'',at:serverTimestamp()});
+      await setDoc(doc(db,'download_logs',it.id),d);
+      q.shift();dlQs(q);
+    }
+  }catch(e){console.warn('dl-log',e)}
+  dlBusy=false;
+}
+async function dlLog(kind,x){
+  try{
+    const d=Object.assign({kind,clientAt:new Date().toISOString(),devId:dlDevId(),rid:'',url:'',online:'',rows:0,file:''},x||{});
+    d.dev=await dlDevice();
+    const q=dlQ();q.push({id:'l'+Date.now().toString(36)+dlHex(4),d});dlQs(q);
+    dlFlush();
+  }catch(e){console.warn('dl-log',e)}
+}
+addEventListener('online',()=>setTimeout(dlFlush,1500));
+setInterval(dlFlush,60000);setTimeout(dlFlush,8000);
 let rpBusy=false;
 $('pdf').onclick=async()=>{
   if(!can('pdf'))return denied();
@@ -1045,6 +1083,7 @@ $('pdf').onclick=async()=>{
     const blob=new Blob([out.bytes],{type:'application/pdf'}),href=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=href;a.download=fname+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),60000);
     const r=await pub;
+    dlLog('pdf',{rid:qr?rid:'',url:qr?url:'',online:r==='ok'?'ok':r==='skip'?'skip':r==='slow'?'slow':'fail',rows:rows.length,file:fname+'.pdf'});
     if(r==='ok')toast('PDF downloaded. The QR opens the online copy.','success');
     else if(r==='skip')toast('PDF downloaded (no QR: it needs internet).','success');
     else if(r==='slow')toast('PDF downloaded. The online copy for the QR is still uploading, keep the internet on.','warning');
