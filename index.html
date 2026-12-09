@@ -41,7 +41,8 @@ body>*:not(#printArea){display:none!important}
 @font-face{font-family:"Hind Siliguri";font-style:normal;font-weight:500;font-display:swap;src:url("HindSiliguri-Medium.woff2") format("woff2")}
 @font-face{font-family:"Hind Siliguri";font-style:normal;font-weight:600;font-display:swap;src:url("HindSiliguri-SemiBold.woff2") format("woff2")}
 @font-face{font-family:"Hind Siliguri";font-style:normal;font-weight:700;font-display:swap;src:url("HindSiliguri-Bold.woff2") format("woff2")}
-body{background:var(--bg);color:var(--text);font:15px/1.5 "Hind Siliguri",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif}
+body{background:var(--bg);color:var(--text);font:15px/1.5 var(--ff,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif)}
+:root[data-font=bangla]{--ff:"Hind Siliguri",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif}
 .top{background:var(--panel);border-bottom:3px solid var(--primary);padding:10px 14px}
 .top div{max-width:960px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .top small{color:var(--muted)}
@@ -132,9 +133,9 @@ body.has-side{padding-left:64px}body.has-side .side{display:flex}body.has-side .
 .side-open .who{display:block;padding:6px 12px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 @media(min-width:900px){body.has-side.side-open{padding-left:250px}.side-open .side{box-shadow:none}}
 html:not(.can-install) #install{display:none}
-#themeBtn{margin-top:auto}.nav:disabled{opacity:.5;cursor:not-allowed}
+#fontBtn{margin-top:auto}.nav:disabled{opacity:.5;cursor:not-allowed}
 #app>[data-view]{display:none}
-#app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=bak]>[data-view=bak]{display:block}
+#app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=bak]>[data-view=bak],#app[data-v=rep]>[data-view=rep]{display:block}
 textarea[readonly]{background:var(--alt);color:var(--muted)}
 #eye{position:absolute;right:2px;top:2px;bottom:2px;width:40px;border:0;background:none;color:var(--muted);cursor:pointer}
 td .acts{display:flex;gap:2px;white-space:nowrap}
@@ -149,7 +150,7 @@ td .sb:focus-visible{outline:2px solid var(--c1);outline-offset:-4px;border-radi
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 /* feature access set in the admin app: html[data-no] lists the turned-off features */
-html[data-no~="add"] [data-go="add"],html[data-no~="reg"] [data-go="reg"],html[data-no~="bak"] [data-go="bak"],
+html[data-no~="add"] [data-go="add"],html[data-no~="reg"] [data-go="reg"],html[data-no~="bak"] [data-go="bak"],html[data-no~="pdf"] [data-go="rep"],
 html[data-no~="edit"] .acts button[title="Edit"],html[data-no~="del"] .acts button[title="Delete"],
 html[data-no~="dl"] #dl,html[data-no~="pdf"] #pdf,html[data-no~="drive"] a[href*="drive.google.com"],
 html[data-no~="restore"] label[for="file"],html[data-no~="restore"] #file,html[data-no~="restore"] #preview,
@@ -159,7 +160,8 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
 <script>
 (function(){
   try{var th=localStorage.getItem('rgce_theme');if(th==='dark'||th==='light')document.documentElement.setAttribute('data-theme',th)}catch(e){}
-  var base=location.pathname.replace(/\/(add|register|backup|reset|index\.html|404\.html)?\/?$/,'/');
+  try{var fn=localStorage.getItem('rgce_font');if(fn==='bangla')document.documentElement.setAttribute('data-font',fn)}catch(e){}
+  var base=location.pathname.replace(/\/(add|register|report|backup|reset|index\.html|404\.html)?\/?$/,'/');
   [['manifest','manifest.json'],['icon','icon-192.png'],['apple-touch-icon','icon-192.png']].forEach(function(x){
     var l=document.createElement('link');l.rel=x[0];l.href=base+x[1];document.head.appendChild(l);
   });
@@ -177,7 +179,8 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   <button type="button" class="nav" data-go="add" aria-current="page" title="Add Customer"><i class="fas fa-user-plus"></i><span>Add Customer</span></button>
   <button type="button" class="nav" data-go="reg" title="Customer Register"><i class="fas fa-users"></i><span>Customer Register</span></button>
   <button type="button" class="nav" data-go="bak" title="Backup / Restore"><i class="fas fa-database"></i><span>Backup / Restore</span></button>
-  <button type="button" class="nav" id="pdf" title="Report"><i class="fas fa-file-pdf"></i><span>Report</span></button>
+  <button type="button" class="nav" data-go="rep" title="Report"><i class="fas fa-file-pdf"></i><span>Report</span></button>
+  <button type="button" class="nav" id="fontBtn" title="Change font"><i class="fas fa-font"></i><span>Font: English</span></button>
   <button type="button" class="nav" id="themeBtn" title="Change theme"><i class="fas fa-moon"></i><span>Dark Mode</span></button>
   <button type="button" class="nav" id="install" title="Install App"><i class="fas fa-download"></i><span>Install App</span></button>
   <button type="button" class="nav" id="out" title="Sign out"><i class="fas fa-right-from-bracket"></i><span>Sign out</span></button>
@@ -220,6 +223,13 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
     <div class="ph"><i class="fas fa-users"></i>Customer Register</div>
     <div class="pb"><input id="q" type="search" aria-label="Find a customer" placeholder="Search name, phone or address"><div class="tw"><table><thead><tr id="head"><th data-s="sl">SL</th><th data-s="name">Customer Name</th><th data-s="address">Address</th><th data-s="source">Source</th><th data-s="status">Status</th><th data-s="due">Total Due</th><th data-s="paid">Total Paid</th><th data-s="cur">Current Due</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div>
     <div class="pager"><span id="info"></span><span><button type="button" class="btn" id="prev">Previous</button><span id="pg"></span><button type="button" class="btn" id="next">Next</button></span></div></div>
+  </section>
+  <section class="panel" data-view="rep">
+    <div class="ph"><i class="fas fa-file-pdf"></i>Report</div>
+    <div class="pb grid">
+      <div class="g full"><label>Customer Report (PDF)</label><small style="color:var(--muted)">Creates a PDF of all customers (name, address, source, due, paid, outstanding, status) with a QR code that opens the online copy. <span id="rpCount"></span></small>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="pdf"><i class="fas fa-file-pdf"></i> <span>Download PDF</span></button></div></div>
+    </div>
   </section>
   <section class="panel" data-view="bak">
     <div class="ph"><i class="fas fa-database"></i>Backup / Restore</div>
@@ -547,7 +557,7 @@ const say=(t,bad)=>PG.say(t,bad);
 /* Loading % also shown in the Customer Register (empty table) and on the Download Backup button until data is loaded */
 function ui(){
   const ld=!loaded&&PG.on(),l=$('ld');
-  $('dl').disabled=ld;$('pdf').disabled=ld;
+  $('dl').disabled=ld;$('pdf').disabled=ld;try{rpCountPaint()}catch(e){}
   $('dli').className=ld?'fas fa-circle-notch fa-spin':'fas fa-download';
   $('dlt').textContent=ld?`Loading… ${PG.pct()}%`:'Download Backup';
   if(l)l.textContent=ld?`${PG.label()} ${PG.pct()}%`:'Could not load customers.';
@@ -932,15 +942,30 @@ themeBtn.onclick=()=>{
 };
 darkMq.addEventListener('change',paintTheme);
 paintTheme();
+/* font: each tap cycles English (default) ↔ Bangla (Hind Siliguri); the choice is remembered */
+const fontBtn=$('fontBtn'),FONTS=[['','English'],['bangla','Bangla']];
+const curFont=()=>{const f=document.documentElement.dataset.font||'';return Math.max(0,FONTS.findIndex(x=>x[0]===f))};
+function paintFont(){
+  const n=FONTS[curFont()][1];
+  fontBtn.querySelector('span').textContent='Font: '+n;
+  fontBtn.title='Font: '+n+' (tap to change)';
+}
+fontBtn.onclick=()=>{
+  const k=FONTS[(curFont()+1)%FONTS.length][0];
+  if(k)document.documentElement.dataset.font=k;else delete document.documentElement.dataset.font;
+  try{if(k)localStorage.setItem('rgce_font',k);else localStorage.removeItem('rgce_font')}catch(e){}
+  paintFont();
+};
+paintFont();
 /* each menu item has its own address; 404.html (a copy of this file) makes refresh work on GitHub Pages */
-const PAGES={add:['add','Add Customer'],reg:['register','Customer Register'],bak:['backup','Backup / Restore']};
-const BASE=location.pathname.replace(/\/(add|register|backup|reset|index\.html|404\.html)?\/?$/,'/');
+const PAGES={add:['add','Add Customer'],reg:['register','Customer Register'],rep:['report','Report'],bak:['backup','Backup / Restore']};
+const BASE=location.pathname.replace(/\/(add|register|report|backup|reset|index\.html|404\.html)?\/?$/,'/');
 function show(v){
-  if(!can(v)){const n=['add','reg','bak'].find(can);if(n){v=n;history.replaceState(null,'',BASE+PAGES[n][0])}}
+  if(!can(v)){const n=['add','reg','rep','bak'].find(can);if(n){v=n;history.replaceState(null,'',BASE+PAGES[n][0])}}
   $('app').dataset.v=v;
   document.title=PAGES[v][1]+' | RGCE';
   document.querySelectorAll('[data-go]').forEach(x=>x.toggleAttribute('aria-current',x.dataset.go===v));
-  scrollTo(0,0);
+  rpCountPaint();scrollTo(0,0);
 }
 const fromAddress=()=>{
   const slug=location.pathname.slice(BASE.length).replace(/\/$/,'');
@@ -1085,6 +1110,7 @@ async function dlLog(kind,x){
 addEventListener('online',()=>setTimeout(dlFlush,1500));
 setInterval(dlFlush,60000);setTimeout(dlFlush,8000);
 let rpBusy=false;
+function rpCountPaint(){const c=$('rpCount');if(!c)return;try{c.textContent=loaded?'Records: '+view().length+'.':''}catch(e){c.textContent=''}}
 $('pdf').onclick=async()=>{
   if(!can('pdf'))return denied();
   if(!wide.matches)document.body.classList.remove('side-open');
