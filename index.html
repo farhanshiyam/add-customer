@@ -30,7 +30,7 @@ body>*:not(#printArea){display:none!important}
 .rp-sum span{display:block;font-size:10px;color:#555}.rp-sum b{font-size:14px}
 .rp-tbl{width:100%;border-collapse:collapse}
 .rp-tbl th,.rp-tbl td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
-.rp-tbl th{background:#e8eef5;font-size:10.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp-tbl th{text-align:center!important;background:#e8eef5;font-size:10.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .rp-tbl .n{text-align:right;white-space:nowrap}
 .rp-tbl thead{display:table-header-group}.rp-tbl tfoot{display:table-row-group}.rp-tbl tr{break-inside:avoid}
 .rp-tbl tfoot td{font-weight:700;background:#f3f3f3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -220,7 +220,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   </form>
   <section class="panel" data-view="reg">
     <div class="ph"><i class="fas fa-users"></i>Customer Register</div>
-    <div class="pb"><input id="q" type="search" aria-label="Find a customer" placeholder="Search name, phone or address"><div class="tw"><table><thead><tr id="head"><th data-s="sl">SL</th><th data-s="name">Customer Name</th><th data-s="address">Address</th><th data-s="source">Source</th><th data-s="status">Status</th><th data-s="due">Total Due</th><th data-s="paid">Total Paid</th><th data-s="cur">Current Due</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div>
+    <div class="pb"><input id="q" type="search" aria-label="Find a customer" placeholder="Search name, phone or address"><div class="tw"><table><thead><tr id="head"><th data-s="sl" data-l="SL">SL</th><th data-s="name" data-l="Customer Name">Customer Name</th><th data-s="address" data-l="Address">Address</th><th data-s="source" data-l="Source">Source</th><th data-s="status" data-l="Status">Status</th><th data-s="due" data-l="Total Due">Total Due</th><th data-s="paid" data-l="Total Paid">Total Paid</th><th data-s="cur" data-l="Current Due">Current Due</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div>
     <div class="pager"><span id="info"></span><span><button type="button" class="btn" id="prev">Previous</button><span id="pg"></span><button type="button" class="btn" id="next">Next</button></span></div></div>
   </section>
   <section class="panel" data-view="rpt">
@@ -252,7 +252,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   var KEY='rgce_lang',lang='en';
   try{lang=localStorage.getItem(KEY)==='bn'?'bn':'en'}catch(e){}
   var BN={
-    'Add Customer':'কাস্টমার যোগ করুন','Report':'রিপোর্ট','Customer Report (PDF)':'কাস্টমার রিপোর্ট (PDF)','Customers':'কাস্টমার','Outstanding':'মোট বকেয়া','All customers with their total due, total paid and current due. The PDF has a QR code that opens an online copy of the report.':'সব কাস্টমারের মোট বাকি, মোট পরিশোধ ও বর্তমান বাকি। PDF-এ একটি QR কোড থাকে, যা রিপোর্টের অনলাইন কপি খোলে।','Customer Register':'কাস্টমার রেজিস্টার','Backup / Restore':'ব্যাকআপ / রিস্টোর',
+    'Add Customer':'কাস্টমার যোগ করুন','Bangla is not allowed here. Please type in English.':'এখানে বাংলা লেখা যাবে না। ইংরেজিতে লিখুন।','Report':'রিপোর্ট','Customer Report (PDF)':'কাস্টমার রিপোর্ট (PDF)','Customers':'কাস্টমার','Outstanding':'মোট বকেয়া','All customers with their total due, total paid and current due. The PDF has a QR code that opens an online copy of the report.':'সব কাস্টমারের মোট বাকি, মোট পরিশোধ ও বর্তমান বাকি। PDF-এ একটি QR কোড থাকে, যা রিপোর্টের অনলাইন কপি খোলে।','Customer Register':'কাস্টমার রেজিস্টার','Backup / Restore':'ব্যাকআপ / রিস্টোর',
     'Install App':'অ্যাপ ইনস্টল করুন','Sign out':'সাইন আউট','This is not the main site.':'এটি মূল সাইট নয়।',
     'It is a sub site only for adding and editing customers on the server via Android.':'এটি শুধু অ্যান্ড্রয়েড থেকে সার্ভারে কাস্টমার যোগ ও এডিট করার সাব সাইট।',
     'Loading…':'লোড হচ্ছে…','Sign in':'সাইন ইন','Email':'ইমেইল','Password':'পাসওয়ার্ড',
@@ -325,15 +325,13 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
     if(r===undefined)return str;
     return str.replace(m?m[1]:t,r);
   }
-  window.rgceTr=tr;window.rgceLang=lang;
-  if(lang==='bn'){
-    var _a=window.alert,_c=window.confirm;
-    window.alert=function(x){return _a.call(window,tr(String(x)))};
-    window.confirm=function(x){return _c.call(window,tr(String(x)))};
-    document.documentElement.lang='bn';
-  }
-  var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,NOSCRIPT:1,SVG:1};
-  var busy=false;
+  window.rgceTr=tr;
+  var _a=window.alert,_c=window.confirm;
+  window.alert=function(x){return _a.call(window,tr(String(x)))};
+  window.confirm=function(x){return _c.call(window,tr(String(x)))};
+  var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,NOSCRIPT:1,SVG:1},ATTR=['placeholder','title','aria-label'];
+  var T0=new WeakMap(),A0=new WeakMap(),obs=null;
+  function inPrint(n){for(var p=n;p&&p.nodeType===1;p=p.parentNode){if(p.id==='printArea')return true}return false}
   function skipNode(n){
     for(var p=n.nodeType===3?n.parentNode:n;p&&p.nodeType===1;p=p.parentNode){
       if(SKIP[p.nodeName.toUpperCase()]||p.id==='printArea')return true;
@@ -341,38 +339,63 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
     }
     return false;
   }
-  var ATTR=['placeholder','title','aria-label'];
   function doEl(el){
-    for(var i=0;i<ATTR.length;i++){var v=el.getAttribute&&el.getAttribute(ATTR[i]);if(v){var x=tr(v);if(x!==v)el.setAttribute(ATTR[i],x)}}
+    if(inPrint(el))return;
+    for(var i=0;i<ATTR.length;i++){
+      var k=ATTR[i],v=el.getAttribute(k);if(!v)continue;
+      var o=A0.get(el);if(o&&o[k]!==undefined&&tr(o[k])===v)continue;   /* already translated by us */
+      var x=tr(v);if(x!==v){o=o||{};o[k]=v;A0.set(el,o);el.setAttribute(k,x)}
+    }
   }
-  function inPrint(n){for(var p=n;p&&p.nodeType===1;p=p.parentNode){if(p.id==='printArea')return true}return false}
-  function doAttrs(el){if(!inPrint(el))doEl(el)}
   function walk(root){
     if(!root)return;
-    if(root.nodeType===3){if(skipNode(root))return;var o=root.nodeValue,x=tr(o);if(x!==o)root.nodeValue=x;return}
+    if(root.nodeType===3){
+      if(skipNode(root))return;
+      var cur=root.nodeValue;if(T0.has(root)&&tr(T0.get(root))===cur)return;
+      var x=tr(cur);if(x!==cur){T0.set(root,cur);root.nodeValue=x}
+      return;
+    }
     if(root.nodeType!==1)return;
-    doAttrs(root);
+    doEl(root);
     if(skipNode(root))return;
     for(var c=root.firstChild;c;c=c.nextSibling)walk(c);
   }
-  function start(){
-    if(lang==='bn'){
-      busy=true;walk(document.body);busy=false;
-      new MutationObserver(function(ms){
-        if(busy)return;busy=true;
-        try{ms.forEach(function(m){
-          if(m.type==='childList')m.addedNodes.forEach(walk);
-          else if(m.type==='characterData')walk(m.target);
-          else if(m.type==='attributes')doAttrs(m.target);
-        })}finally{busy=false}
-      }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR});
-    }
-    var flip=function(){try{localStorage.setItem(KEY,lang==='bn'?'en':'bn')}catch(e){}location.reload()};
-    var lbl=lang==='bn'?'English':'বাংলা',tip=lang==='bn'?'Switch to English':'বাংলায় দেখুন';
-    var b=document.getElementById('langBtn');
-    if(b){b.textContent=lbl;b.setAttribute('aria-label',tip);b.onclick=flip}
+  function restore(root){
+    if(root.nodeType===3){if(T0.has(root)){root.nodeValue=T0.get(root);T0.delete(root)}return}
+    if(root.nodeType!==1)return;
+    var o=A0.get(root);if(o){for(var k in o)root.setAttribute(k,o[k]);A0.delete(root)}
+    for(var c=root.firstChild;c;c=c.nextSibling)restore(c);
+  }
+  var busy=false;
+  function quiet(fn){busy=true;try{fn()}finally{if(obs)obs.takeRecords();busy=false}}
+  function labels(){
+    var bn=lang==='bn',lbl=bn?'English':'বাংলা',tip=bn?'Switch to English':'বাংলায় দেখুন';
+    var b=document.getElementById('langBtn');if(b){b.textContent=lbl;b.setAttribute('aria-label',tip)}
     var n=document.getElementById('langNav'),nt=document.getElementById('langNavTx');
-    if(n){if(nt)nt.textContent=lbl;n.title=lbl;n.setAttribute('aria-label',tip);n.onclick=flip}
+    if(n){if(nt)nt.textContent=lbl;n.title=lbl;n.setAttribute('aria-label',tip)}
+  }
+  function setLang(l){
+    if(l===lang)return;
+    lang=l;window.rgceLang=l;
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    document.documentElement.lang=l==='bn'?'bn':'en';
+    quiet(function(){if(l==='bn')walk(document.body);else restore(document.body)});
+    labels();
+  }
+  function start(){
+    obs=new MutationObserver(function(ms){
+      if(busy||lang!=='bn')return;
+      quiet(function(){ms.forEach(function(m){
+        if(m.type==='childList')m.addedNodes.forEach(walk);
+        else if(m.type==='characterData'){T0.delete(m.target);walk(m.target)}
+        else if(m.type==='attributes'){var o=A0.get(m.target);if(o)delete o[m.attributeName];doEl(m.target)}
+      })});
+    });
+    obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR});
+    if(lang==='bn'){document.documentElement.lang='bn';quiet(function(){walk(document.body)})}
+    labels();
+    var flip=function(){setLang(lang==='bn'?'en':'bn')};
+    ['langBtn','langNav'].forEach(function(id){var e=document.getElementById(id);if(e)e.onclick=flip});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
@@ -422,7 +445,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
   var PT = 0.75, PWpt = 595.276, PHpt = 841.89, OX = 37.795, OY = 37.795, CW = 718.11;   /* A4, 10 mm margins, 190 mm wide content */
   var ASC = 1.069, DESC = 0.293;                                                          /* Noto Sans / Open Sans line metrics */
   var WRAPK = 1.02, BADJ = 0;                                                                           /* baseline nudge (px) */
-  var COLS = [['#', 5, 'c'], ['Name', 21, 'l'], ['Address', 18, 'l'], ['Source', 8, 'c'], ['Due', 12, 'r'], ['Paid', 12, 'r'], ['Outstanding', 13, 'r'], ['Status', 11, 'c']];
+  var COLS = [['#', 5, 'c'], ['Name', 19, 'l'], ['Address', 17, 'l'], ['Source', 8, 'c'], ['Total Due', 12, 'r'], ['Paid Amount', 13, 'r'], ['Current Due', 15, 'r'], ['Status', 11, 'c']];
   var WIN = { 0x20AC: 0x80, 0x2026: 0x85, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97 };
 
   function winCode(ch) {
@@ -570,7 +593,10 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
       lines.forEach(function (ly) { P.hline(0, ly, CW + 1, 1); });
       for (j = 0; j <= COLS.length; j++) P.vline(cx[j], T, B - T + 1, 1);
       /* header cells */
-      COLS.forEach(function (col, jj) { P.text(F.x, 'F3', 9, cx[jj] + 6.5, T + 5, 10.35, col[0].toUpperCase(), { ls: 0.4 }); });
+      COLS.forEach(function (col, jj) {   /* header text is centred in its cell; long names use two lines */
+        var parts = col[0].toUpperCase().split('\n'), hh = 11.5, y0 = T + (HDR - parts.length * hh) / 2 + 0.8, mid = (cx[jj] + cx[jj + 1]) / 2 + 0.5;
+        parts.forEach(function (ln, li) { P.text(F.x, 'F3', 9, mid, y0 + li * hh, 10.35, ln, { ls: 0.4, align: 'c' }); });
+      });
       /* body */
       var yy = T + HDR;
       items.forEach(function (it) {
@@ -588,7 +614,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
         var ty0 = B + 1, X0 = CW - 320;
         P.text(F.r, 'F1', 10, X0 + 6, ty0 + 4, 13.5, 'Total Due');
         P.dash(X0, ty0 + 21, CW, 1, 1, 1);
-        P.text(F.r, 'F1', 10, X0 + 6, ty0 + 25, 13.5, 'Total Paid');
+        P.text(F.r, 'F1', 10, X0 + 6, ty0 + 25, 13.5, 'Paid Amount');
         P.hline(X0, ty0 + 41, 320, 1);
         P.text(F.x, 'F3', 11, X0 + 6, ty0 + 46, 14.85, 'Total Outstanding');
         P.hline(X0, ty0 + 65, 320, 1);
@@ -608,7 +634,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
         var tt = cy + 72 - 66.85;
         P.text(F.r, 'F1', 10, TX + 6, tt + 3, 13.5, 'Total Due');
         P.dash(TX, tt + 20, CW, 1, 1.5, 1);
-        P.text(F.r, 'F1', 10, TX + 6, tt + 3 + 20.5, 13.5, 'Total Paid');
+        P.text(F.r, 'F1', 10, TX + 6, tt + 3 + 20.5, 13.5, 'Paid Amount');
         P.hline(TX, tt + 40.5, TW, 1.5);
         P.text(F.x, 'F3', 11, TX + 6, tt + 42 + 4, 14.85, 'Total Outstanding');
         P.hline(TX, tt + 42 + 22.85, TW, 1.5);
@@ -860,12 +886,12 @@ function render(){
   $('info').textContent=`Showing ${hit.length?start+1:0} to ${start+shown.length} of ${hit.length} customers`;
   rptSum();
   $('pg').textContent=page+' / '+pages;$('prev').disabled=page<=1;$('next').disabled=page>=pages;
-  [...$('head').cells].forEach(h=>{if(h.dataset.s)h.textContent=h.textContent.replace(/ [▲▼]$/,'')+(h.dataset.s===sortBy?(dir>0?' ▲':' ▼'):'')});
+  [...$('head').cells].forEach(h=>{if(h.dataset.s)h.textContent=h.dataset.l+(h.dataset.s===sortBy?(dir>0?' ▲':' ▼'):'')});
 }
 function rptSum(){
   const el=$('rsum');if(!el)return;
   const rs=view().map(row);let d=0,p=0,c=0;rs.forEach(r=>{d+=r.due;p+=r.paid;c+=r.cur});
-  el.replaceChildren(...[['Customers',rs.length],['Total Due',money(d)],['Total Paid',money(p)],['Outstanding',money(c)]].map(x=>{const b=document.createElement('div'),n=document.createElement('b'),l=document.createElement('small');n.textContent=x[1];l.textContent=x[0];b.append(n,l);return b}));
+  el.replaceChildren(...[['Customers',rs.length],['Total Due',money(d)],['Paid Amount',money(p)],['Outstanding',money(c)]].map(x=>{const b=document.createElement('div'),n=document.createElement('b'),l=document.createElement('small');n.textContent=x[1];l.textContent=x[0];b.append(n,l);return b}));
 }
 $('prev').onclick=()=>{page--;render()};
 $('next').onclick=()=>{page++;render()};
@@ -1014,6 +1040,24 @@ onSnapshot(doc(db,'site_public','ui-style'),x=>{document.documentElement.dataset
    Missing or unreachable = everything stays allowed. The last copy is kept on this phone so it also works offline. */
 const AK='rgce_entry_access',AREST='https://firestore.googleapis.com/v1/projects/rgce-sparkdesk-2/databases/(default)/documents/site_public/access-add-customer?key=AIzaSyCZOUCY2_19d6g5pnuVmEi1prfc-wBeN9w';
 const can=k=>!(document.documentElement.dataset.no||'').split(' ').includes(k);
+/* the customer form accepts English only: Bangla letters are removed as they are typed or pasted (Bangla digits in the phone field become 0-9) */
+{
+  const BN_ANY=/[\u0980-\u09FF]/,BN_ALL=/[\u0980-\u09FF]/g;let bnAt=0;
+  const dig=v=>v.replace(/[\u09E6-\u09EF]/g,d=>String(d.charCodeAt(0)-0x09E6));
+  ['name','phone','addressOther','sourceOther','note'].forEach(id=>{
+    const e=$(id);if(!e)return;
+    const clean=()=>{
+      let v=e.value;if(id==='phone')v=dig(v);
+      if(!BN_ANY.test(v)){if(v!==e.value)e.value=v;return}
+      let p=e.selectionStart;const nv=v.replace(BN_ALL,'');
+      if(p!=null)p=Math.max(0,p-(v.slice(0,p).length-v.slice(0,p).replace(BN_ALL,'').length));
+      e.value=nv;try{if(p!=null)e.setSelectionRange(p,p)}catch(x){}
+      if(Date.now()-bnAt>2500){bnAt=Date.now();toast('Bangla is not allowed here. Please type in English.','warning')}
+    };
+    e.addEventListener('input',clean);e.addEventListener('compositionend',clean);
+    e.addEventListener('beforeinput',ev=>{if(ev.data&&!ev.isComposing&&BN_ANY.test(ev.data)&&!(id==='phone'&&/^[\u09E6-\u09EF]+$/.test(ev.data)))ev.preventDefault()});
+  });
+}
 const denied=()=>toast('This feature is turned off by the admin.','warning');
 function lockUi(off,msg){
   let b=$('lockBox');
@@ -1110,10 +1154,10 @@ const printReport=()=>{
   const head=el('div','rp-head'),box=el('div','rp-sum'),t=el('table','rp-tbl');
   head.append(el('div','rp-title','Roza Gift Corner & Electric'),el('div','rp-sub','Customer Report'),
     el('div','rp-date','Generated: '+d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})));
-  [['Customers',rows.length],['Total Due',money(sum('due'))||'0'],['Total Paid',money(sum('paid'))||'0'],['Current Due',money(sum('cur'))||'0']]
+  [['Customers',rows.length],['Total Due',money(sum('due'))||'0'],['Paid Amount',money(sum('paid'))||'0'],['Current Due',money(sum('cur'))||'0']]
     .forEach(([k,v])=>{const b=el('div');b.append(el('span','',k),el('b','',v));box.append(b)});
   const hr=t.createTHead().insertRow();
-  ['SL','Customer Name','Phone','Address','Source','Status','Total Due','Total Paid','Current Due'].forEach((x,i)=>hr.append(el('th',i>5?'n':'',x)));
+  ['SL','Customer Name','Phone','Address','Source','Status','Total Due','Paid Amount','Current Due'].forEach((x,i)=>hr.append(el('th',i>5?'n':'',x)));
   const tb=t.createTBody();
   rows.forEach(r=>{const tr=tb.insertRow();
     [r.sl,r.name+(r.c.wait?' (waiting to upload)':''),r.c.phone||'',r.address,r.source,r.status,money(r.due),money(r.paid),money(r.cur)]
@@ -1175,7 +1219,7 @@ async function rpPublish(rid,snap){
     await new Promise(r=>setTimeout(r,1500));await setDoc(ref,d);
   }
 }
-const rpOnlineLast=()=>'<table style="width:100%;max-width:320px;margin-left:auto;border-collapse:collapse;font-size:12px;">'+['Total Due','Total Paid','Total Outstanding'].map((l,i)=>{const last=i===2,b='border-bottom:1px '+(last?'solid':'dotted')+' var(--border);';return '<tr><td style="padding:6px 8px;'+b+(last?'font-weight:800;':'')+'">'+l+'</td><td style="padding:6px 8px;'+b+'text-align:right;">&nbsp;</td></tr>'}).join('')+'</table>'
+const rpOnlineLast=()=>'<table style="width:100%;max-width:320px;margin-left:auto;border-collapse:collapse;font-size:12px;">'+['Total Due','Paid Amount','Total Outstanding'].map((l,i)=>{const last=i===2,b='border-bottom:1px '+(last?'solid':'dotted')+' var(--border);';return '<tr><td style="padding:6px 8px;'+b+(last?'font-weight:800;':'')+'">'+l+'</td><td style="padding:6px 8px;'+b+'text-align:right;">&nbsp;</td></tr>'}).join('')+'</table>'
   +'<div style="margin-top:8px;padding:12px 14px;border:1px dashed var(--border);border-radius:8px;background:var(--panel-alt);color:var(--muted);font-size:12px;font-weight:700;text-align:center;">Total amounts are confidential and protected from public disclosure.</div>';
 /* ---- download log: every PDF / backup download is recorded in Firestore (download_logs) and shown in the admin app > Download Log ---- */
 const DL_Q='rgce_dl_queue',DL_ID='rgce_dev_id';
@@ -1231,7 +1275,7 @@ $('pdf').onclick=async()=>{
     let pub=Promise.resolve('skip');
     if(qr){
       const snap={title:'Customer Report',meta:[['Date',date],['Records',rows.length]],info:[],pre:'<div class="ap-notes"><strong>Filters applied:</strong> All records</div>',section:'Customers',
-        cols:[{h:'#',w:5,a:'center'},{h:'Name',w:21},{h:'Address',w:18},{h:'Source',w:8,a:'center'},{h:'Due',w:12,a:'right'},{h:'Paid',w:12,a:'right'},{h:'Outstanding',w:13,a:'right'},{h:'Status',w:11,a:'center'}],
+        cols:[{h:'#',w:5,a:'center'},{h:'Name',w:19},{h:'Address',w:17},{h:'Source',w:8,a:'center'},{h:'Total Due',w:12,a:'right'},{h:'Paid Amount',w:13,a:'right'},{h:'Current Due',w:15,a:'right'},{h:'Status',w:11,a:'center'}],
         rows:rows.map(r=>[r[0],'<strong>'+rpEsc(r[1])+'</strong>',rpEsc(r[2]),rpEsc(r[3]),r[4],r[5],r[6],rpEsc(r[7])]),last:rpOnlineLast(),emptyText:''};
       pub=Promise.race([rpPublish(rid,snap).then(()=>'ok',e=>e),new Promise(r=>setTimeout(()=>r('slow'),12000))]);
     }
