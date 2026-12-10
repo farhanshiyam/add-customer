@@ -25,6 +25,7 @@ body>*:not(#printArea){display:none!important}
 .rp-title{font-size:18px;font-weight:700;color:#1f4e79}
 .rp-sub{font-size:13px;font-weight:700;margin-top:2px}
 .rp-date{font-size:10px;color:#555;margin-top:2px}
+.rp-note{margin-top:14px;font-size:10px;color:#555;text-align:center}
 .rp-sum{display:flex;gap:10px;margin-bottom:10px}
 .rp-sum div{flex:1;border:1px solid #bbb;padding:6px 8px}
 .rp-sum span{display:block;font-size:10px;color:#555}.rp-sum b{font-size:14px}
@@ -125,9 +126,6 @@ body.has-side{padding-left:64px}body.has-side .side{display:flex}body.has-side .
 .side-open .who{display:block;padding:6px 12px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 @media(min-width:900px){body.has-side.side-open{padding-left:250px}.side-open .side{box-shadow:none}}
 html:not(.can-install) #install{display:none}
-.rsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.rsum>div{border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--alt)}
-.rsum b{display:block;font-size:18px}.rsum small{color:var(--muted)}
 body.has-side #langBtn{display:none}
 #app>[data-view]{display:none}
 #app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=rpt]>[data-view=rpt],#app[data-v=bak]>[data-view=bak]{display:block}
@@ -226,8 +224,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   <section class="panel" data-view="rpt">
     <div class="ph"><i class="fas fa-file-pdf"></i>Report</div>
     <div class="pb grid">
-      <div class="g full"><div class="rsum" id="rsum"></div></div>
-      <div class="g full"><label>Customer Report (PDF)</label><small style="color:var(--muted)">All customers with their total due, total paid and current due. The PDF has a QR code that opens an online copy of the report.</small>
+      <div class="g full"><label>Customer Report (PDF)</label><small style="color:var(--muted)">All customers with their total due, paid amount and current due. The PDF has a QR code that opens an online copy of the report. Amount-related summary is not available on this sub site.</small>
         <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="pdf"><i class="fas fa-file-pdf"></i> Download PDF Report</button></div></div>
     </div>
   </section>
@@ -252,7 +249,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   var KEY='rgce_lang',lang='en';
   try{lang=localStorage.getItem(KEY)==='bn'?'bn':'en'}catch(e){}
   var BN={
-    'Add Customer':'কাস্টমার যোগ করুন','Bangla is not allowed here. Please type in English.':'এখানে বাংলা লেখা যাবে না। ইংরেজিতে লিখুন।','Report':'রিপোর্ট','Customer Report (PDF)':'কাস্টমার রিপোর্ট (PDF)','Customers':'কাস্টমার','Outstanding':'মোট বকেয়া','All customers with their total due, total paid and current due. The PDF has a QR code that opens an online copy of the report.':'সব কাস্টমারের মোট বাকি, মোট পরিশোধ ও বর্তমান বাকি। PDF-এ একটি QR কোড থাকে, যা রিপোর্টের অনলাইন কপি খোলে।','Customer Register':'কাস্টমার রেজিস্টার','Backup / Restore':'ব্যাকআপ / রিস্টোর',
+    'Add Customer':'কাস্টমার যোগ করুন','Bangla is not allowed here. Please type in English.':'এখানে বাংলা লেখা যাবে না। ইংরেজিতে লিখুন।','Report':'রিপোর্ট','Customer Report (PDF)':'কাস্টমার রিপোর্ট (PDF)','All customers with their total due, paid amount and current due. The PDF has a QR code that opens an online copy of the report. Amount-related summary is not available on this sub site.':'সব কাস্টমারের মোট বাকি, পরিশোধিত পরিমাণ ও বর্তমান বাকি। PDF-এ একটি QR কোড থাকে, যা রিপোর্টের অনলাইন কপি খোলে। এই সাব সাইটে অর্থ সংক্রান্ত সারাংশ পাওয়া যায় না।','Customer Register':'কাস্টমার রেজিস্টার','Backup / Restore':'ব্যাকআপ / রিস্টোর',
     'Install App':'অ্যাপ ইনস্টল করুন','Sign out':'সাইন আউট','This is not the main site.':'এটি মূল সাইট নয়।',
     'It is a sub site only for adding and editing customers on the server via Android.':'এটি শুধু অ্যান্ড্রয়েড থেকে সার্ভারে কাস্টমার যোগ ও এডিট করার সাব সাইট।',
     'Loading…':'লোড হচ্ছে…','Sign in':'সাইন ইন','Email':'ইমেইল','Password':'পাসওয়ার্ড',
@@ -531,7 +528,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
     var rows = cfg.rows, shop = cfg.shop;
     var pcts = COLS.map(function (c) { return c[1]; }), cx = [0], i;
     for (i = 0; i < pcts.length; i++) cx.push(cx[i] + CW * pcts[i] / 100);
-    var BOT = 984, ROWMAX = 978.7, FOOT = 1008, STACK_H = 172, COMPACT_H = 82, GAP = 15, HDR = 19;
+    var BOT = 984, ROWMAX = 978.7, FOOT = 1008, STACK_H = 118, COMPACT_H = 82, GAP = 15, HDR = 19;
 
     /* row heights: wrapped cells make a taller row */
     var prep = rows.map(function (r) {
@@ -611,14 +608,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
       });
       /* below the table */
       if (pg.last === 's') {
-        var ty0 = B + 1, X0 = CW - 320;
-        P.text(F.r, 'F1', 10, X0 + 6, ty0 + 4, 13.5, 'Total Due');
-        P.dash(X0, ty0 + 21, CW, 1, 1, 1);
-        P.text(F.r, 'F1', 10, X0 + 6, ty0 + 25, 13.5, 'Paid Amount');
-        P.hline(X0, ty0 + 41, 320, 1);
-        P.text(F.x, 'F3', 11, X0 + 6, ty0 + 46, 14.85, 'Total Outstanding');
-        P.hline(X0, ty0 + 65, 320, 1);
-        var qy = ty0 + 75;
+        var ty0 = B + 1, qy = ty0 + 10;
         if (cfg.qr) {
           P.qr(cfg.qr, CW - 95, qy, 95);
           P.text(F.x, 'F3', 8.5, 0, qy + 34.7, 11.5, 'SCAN TO VIEW THIS REPORT ONLINE', { ls: 0.7 });
@@ -631,20 +621,14 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
           P.text(F.x, 'F3', 8.5, 82, cy + 20, 11.5, 'SCAN TO VIEW THIS REPORT ONLINE', { ls: 0.7 });
           P.text(F.r, 'F1', 8, 82, cy + 33, 10.8, qrUrl);
         }
-        var tt = cy + 72 - 66.85;
-        P.text(F.r, 'F1', 10, TX + 6, tt + 3, 13.5, 'Total Due');
-        P.dash(TX, tt + 20, CW, 1, 1.5, 1);
-        P.text(F.r, 'F1', 10, TX + 6, tt + 3 + 20.5, 13.5, 'Paid Amount');
-        P.hline(TX, tt + 40.5, TW, 1.5);
-        P.text(F.x, 'F3', 11, TX + 6, tt + 42 + 4, 14.85, 'Total Outstanding');
-        P.hline(TX, tt + 42 + 22.85, TW, 1.5);
       } else {
-        P.text(F.r, 'F1', 9.5, CW / 2, BOT + 1 + 5 + 0.0 + 0, 13.3, 'Continued on next page \u2014 totals appear on the final page.', { align: 'c', skew: 0.25 });
+        P.text(F.r, 'F1', 9.5, CW / 2, BOT + 1 + 5 + 0.0 + 0, 13.3, 'Continued on next page.', { align: 'c', skew: 0.25 });
       }
       /* footer */
       P.dash(0, FOOT, CW, 3, 2, 1);
       P.text(F.b, 'F2', 9, CW / 2, FOOT + 6, 12.6, 'Thank you for your business.', { align: 'c' });
       P.text(F.r, 'F1', 9, CW / 2, FOOT + 6 + 12.6, 12.6, 'Computer-generated document. No signature required.', { align: 'c' });
+      P.text(F.r, 'F1', 9, CW / 2, FOOT + 6 + 25.2, 12.6, 'Amount-related summary is not available on this sub site.', { align: 'c' });
       return P;
     });
 
@@ -884,14 +868,8 @@ function render(){
   if(!loaded&&!rows.length){const tr=document.createElement('tr'),td=tr.insertCell();td.id='ld';td.colSpan=9;td.style.cssText='text-align:center;padding:14px;font-weight:600';rows.push(tr)}
   $('list').replaceChildren(...rows);if(!loaded)ui();
   $('info').textContent=`Showing ${hit.length?start+1:0} to ${start+shown.length} of ${hit.length} customers`;
-  rptSum();
   $('pg').textContent=page+' / '+pages;$('prev').disabled=page<=1;$('next').disabled=page>=pages;
   [...$('head').cells].forEach(h=>{if(h.dataset.s)h.textContent=h.dataset.l+(h.dataset.s===sortBy?(dir>0?' ▲':' ▼'):'')});
-}
-function rptSum(){
-  const el=$('rsum');if(!el)return;
-  const rs=view().map(row);let d=0,p=0,c=0;rs.forEach(r=>{d+=r.due;p+=r.paid;c+=r.cur});
-  el.replaceChildren(...[['Customers',rs.length],['Total Due',money(d)],['Paid Amount',money(p)],['Outstanding',money(c)]].map(x=>{const b=document.createElement('div'),n=document.createElement('b'),l=document.createElement('small');n.textContent=x[1];l.textContent=x[0];b.append(n,l);return b}));
 }
 $('prev').onclick=()=>{page--;render()};
 $('next').onclick=()=>{page++;render()};
@@ -1150,11 +1128,11 @@ const printReport=()=>{
   const rows=view().map(row);
   if(!rows.length)return toast('No customers to report.');
   dlLog('pdf-print',{rows:rows.length});
-  const sum=k=>rows.reduce((t,r)=>t+r[k],0),d=new Date();
+  const d=new Date();
   const head=el('div','rp-head'),box=el('div','rp-sum'),t=el('table','rp-tbl');
   head.append(el('div','rp-title','Roza Gift Corner & Electric'),el('div','rp-sub','Customer Report'),
     el('div','rp-date','Generated: '+d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})));
-  [['Customers',rows.length],['Total Due',money(sum('due'))||'0'],['Paid Amount',money(sum('paid'))||'0'],['Current Due',money(sum('cur'))||'0']]
+  [['Customers',rows.length]]
     .forEach(([k,v])=>{const b=el('div');b.append(el('span','',k),el('b','',v));box.append(b)});
   const hr=t.createTHead().insertRow();
   ['SL','Customer Name','Phone','Address','Source','Status','Total Due','Paid Amount','Current Due'].forEach((x,i)=>hr.append(el('th',i>5?'n':'',x)));
@@ -1162,10 +1140,8 @@ const printReport=()=>{
   rows.forEach(r=>{const tr=tb.insertRow();
     [r.sl,r.name+(r.c.wait?' (waiting to upload)':''),r.c.phone||'',r.address,r.source,r.status,money(r.due),money(r.paid),money(r.cur)]
       .forEach((v,i)=>{const c=tr.insertCell();c.textContent=v;if(i>5)c.className='n'})});
-  const tr=t.createTFoot().insertRow(),tc=tr.insertCell();tc.colSpan=6;tc.textContent='Total';
-  ['due','paid','cur'].forEach(k=>{const c=tr.insertCell();c.className='n';c.textContent=money(sum(k))||'0'});
   const pa=$('printArea'),old=document.title;
-  pa.replaceChildren(head,box,t);
+  pa.replaceChildren(head,box,t,el('div','rp-note','Amount-related summary is not available on this sub site.'));
   document.title='RGCE_Customer_Report_'+d.toISOString().slice(0,10);
   addEventListener('afterprint',()=>{document.title=old;pa.replaceChildren()},{once:true});
   setTimeout(()=>{try{window.print()}catch(e){toast('Print failed.','error')}},150);
@@ -1219,8 +1195,7 @@ async function rpPublish(rid,snap){
     await new Promise(r=>setTimeout(r,1500));await setDoc(ref,d);
   }
 }
-const rpOnlineLast=()=>'<table style="width:100%;max-width:320px;margin-left:auto;border-collapse:collapse;font-size:12px;">'+['Total Due','Paid Amount','Total Outstanding'].map((l,i)=>{const last=i===2,b='border-bottom:1px '+(last?'solid':'dotted')+' var(--border);';return '<tr><td style="padding:6px 8px;'+b+(last?'font-weight:800;':'')+'">'+l+'</td><td style="padding:6px 8px;'+b+'text-align:right;">&nbsp;</td></tr>'}).join('')+'</table>'
-  +'<div style="margin-top:8px;padding:12px 14px;border:1px dashed var(--border);border-radius:8px;background:var(--panel-alt);color:var(--muted);font-size:12px;font-weight:700;text-align:center;">Total amounts are confidential and protected from public disclosure.</div>';
+const rpOnlineLast=()=>'<div style="margin-top:8px;padding:12px 14px;border:1px dashed var(--border);border-radius:8px;background:var(--panel-alt);color:var(--muted);font-size:12px;font-weight:700;text-align:center;">Amount-related summary is not available on this sub site.</div>';
 /* ---- download log: every PDF / backup download is recorded in Firestore (download_logs) and shown in the admin app > Download Log ---- */
 const DL_Q='rgce_dl_queue',DL_ID='rgce_dev_id';
 const dlQ=()=>{try{return JSON.parse(localStorage.getItem(DL_Q)||'[]')}catch(e){return []}};
