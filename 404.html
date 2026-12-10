@@ -8,11 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
 :root{--bg:#f4f5f7;--panel:#fff;--alt:#f6f8fa;--border:#d0d7de;--strong:#9ca3af;--text:#1f2328;--muted:#57606a;--primary:#1f4e79;--danger:#cf222e;--input:#fff;--focus:#0969da;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14181f;--panel:#1a1e26;--alt:#20252d;--border:#2b3038;--strong:#434a54;--text:#e6edf3;--muted:#9ca7b3;--primary:#4a90c4;--danger:#e57373;--input:#14181f;--focus:#7cb8e8;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#14181f;--panel:#1a1e26;--alt:#20252d;--border:#2b3038;--strong:#434a54;--text:#e6edf3;--muted:#9ca7b3;--primary:#4a90c4;--danger:#e57373;--input:#14181f;--focus:#7cb8e8;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root{--bg:#14181f;--panel:#1a1e26;--alt:#20252d;--border:#2b3038;--strong:#434a54;--text:#e6edf3;--muted:#9ca7b3;--primary:#4a90c4;--danger:#e57373;--input:#14181f;--focus:#7cb8e8;color-scheme:dark}}
 :root{--gold:#d4a72c;--danger-bg:#ffebe9;--success:#1a7f37;--link:#0969da;--warning:#bf8700;--gc-blue:#3b6fe0;--gc-red:#e11d48;--gc-on:#fff;--sm-ease:cubic-bezier(.2,.8,.2,1)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--danger-bg:#2e1c1d;--success:#5cb87a;--link:#7cb8e8;--warning:#d4a843;--gc-blue:#5b8cff;--gc-red:#fb7185;--gc-on:#08111f}}
-:root[data-theme=dark]{--danger-bg:#2e1c1d;--success:#5cb87a;--link:#7cb8e8;--warning:#d4a843;--gc-blue:#5b8cff;--gc-red:#fb7185;--gc-on:#08111f}
+@media(prefers-color-scheme:dark){:root{--danger-bg:#2e1c1d;--success:#5cb87a;--link:#7cb8e8;--warning:#d4a843;--gc-blue:#5b8cff;--gc-red:#fb7185;--gc-on:#08111f}}
 *{margin:0;padding:0;box-sizing:border-box}[hidden]{display:none!important}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
@@ -22,7 +20,7 @@ img{-webkit-user-drag:none}
 @page{size:A4 landscape;margin:12mm}
 html,body{background:#fff!important}
 body>*:not(#printArea){display:none!important}
-#printArea{display:block;color:#000;font:11px/1.35 Arial,Helvetica,"Hind Siliguri",sans-serif}
+#printArea{display:block;color:#000;font:11px/1.35 Arial,Helvetica,sans-serif}
 .rp-head{border-bottom:2px solid #1f4e79;padding-bottom:6px;margin-bottom:10px}
 .rp-title{font-size:18px;font-weight:700;color:#1f4e79}
 .rp-sub{font-size:13px;font-weight:700;margin-top:2px}
@@ -37,11 +35,7 @@ body>*:not(#printArea){display:none!important}
 .rp-tbl thead{display:table-header-group}.rp-tbl tfoot{display:table-row-group}.rp-tbl tr{break-inside:avoid}
 .rp-tbl tfoot td{font-weight:700;background:#f3f3f3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-@font-face{font-family:"Hind Siliguri";font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0964-0965,U+0980-09FF,U+200C-200D,U+25CC;src:url("HindSiliguri-Regular.woff2") format("woff2")}
-@font-face{font-family:"Hind Siliguri";font-style:normal;font-weight:500;font-display:swap;unicode-range:U+0964-0965,U+0980-09FF,U+200C-200D,U+25CC;src:url("HindSiliguri-Medium.woff2") format("woff2")}
-@font-face{font-family:"Hind Siliguri";font-style:normal;font-weight:600;font-display:swap;unicode-range:U+0964-0965,U+0980-09FF,U+200C-200D,U+25CC;src:url("HindSiliguri-SemiBold.woff2") format("woff2")}
-@font-face{font-family:"Hind Siliguri";font-style:normal;font-weight:700;font-display:swap;unicode-range:U+0964-0965,U+0980-09FF,U+200C-200D,U+25CC;src:url("HindSiliguri-Bold.woff2") format("woff2")}
-body{background:var(--bg);color:var(--text);font:15px/1.5 "Hind Siliguri",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif}
+body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif}
 .top{background:var(--panel);border-bottom:3px solid var(--primary);padding:10px 14px}
 .top div{max-width:960px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .top small{color:var(--muted)}
@@ -86,8 +80,7 @@ td:first-child{text-align:center}td:nth-child(2),td:nth-child(3){min-width:120px
 th:nth-child(4),td:nth-child(4),th:nth-child(n+6),td:nth-child(n+6){text-align:center;white-space:nowrap}
 .pager{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}
 .pager span:last-child{display:flex;gap:8px;align-items:center}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) table,:root:not([data-theme=light]) td{background:#1e1e1e;color:#e8e8e8}:root:not([data-theme=light]) th{background:#2b2b2b;color:#e8e8e8}}
-:root[data-theme=dark] table,:root[data-theme=dark] td{background:#1e1e1e;color:#e8e8e8}:root[data-theme=dark] th{background:#2b2b2b;color:#e8e8e8}
+@media(prefers-color-scheme:dark){table,td{background:#1e1e1e;color:#e8e8e8}th{background:#2b2b2b;color:#e8e8e8}}
 dialog{margin:auto;padding:0;border:0;background:transparent;color:var(--text);width:min(520px,94vw);max-height:92vh}
 dialog::backdrop{background:transparent}
 #cdlg{width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 32px);overflow:hidden;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.16)}
@@ -131,8 +124,7 @@ body.has-side{padding-left:64px}body.has-side .side{display:flex}body.has-side .
 .side-open .nav{justify-content:flex-start;padding:0 12px;text-align:left}.side-open .nav span{display:inline}
 .side-open .who{display:block;padding:6px 12px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 @media(min-width:900px){body.has-side.side-open{padding-left:250px}.side-open .side{box-shadow:none}}
-html:not(.can-install) #install{display:none}
-#themeBtn{margin-top:auto}.nav:disabled{opacity:.5;cursor:not-allowed}
+html:not(.can-install) #install{display:none}html:not(.can-install) #out{margin-top:auto}
 #app>[data-view]{display:none}
 #app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=bak]>[data-view=bak]{display:block}
 textarea[readonly]{background:var(--alt);color:var(--muted)}
@@ -158,7 +150,6 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
 </style>
 <script>
 (function(){
-  try{var th=localStorage.getItem('rgce_theme');if(th==='dark'||th==='light')document.documentElement.setAttribute('data-theme',th)}catch(e){}
   var base=location.pathname.replace(/\/(add|register|backup|reset|index\.html|404\.html)?\/?$/,'/');
   [['manifest','manifest.json'],['icon','icon-192.png'],['apple-touch-icon','icon-192.png']].forEach(function(x){
     var l=document.createElement('link');l.rel=x[0];l.href=base+x[1];document.head.appendChild(l);
@@ -170,6 +161,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
 </script>
 </head>
 <body>
+<button type="button" id="langBtn" class="btn" style="position:fixed;top:8px;right:8px;z-index:50;padding:6px 12px;font-size:13px">বাংলা</button>
 <header class="top"><div><span><img src="logo.png" alt="Roza Gift Corner &amp; Electric" style="display:block;width:190px;max-width:100%;background:#fff;border-radius:6px;padding:4px"><small>RGCE SparkDesk</small></span></div></header>
 <aside class="side" aria-label="RGCE SparkDesk">
   <button type="button" class="nav" id="burger" aria-label="RGCE SparkDesk"><i class="fas fa-bars"></i><span style="font-weight:700">RGCE SparkDesk</span></button>
@@ -177,10 +169,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   <button type="button" class="nav" data-go="add" aria-current="page" title="Add Customer"><i class="fas fa-user-plus"></i><span>Add Customer</span></button>
   <button type="button" class="nav" data-go="reg" title="Customer Register"><i class="fas fa-users"></i><span>Customer Register</span></button>
   <button type="button" class="nav" data-go="bak" title="Backup / Restore"><i class="fas fa-database"></i><span>Backup / Restore</span></button>
-  <button type="button" class="nav" id="pdf" title="Report"><i class="fas fa-file-pdf"></i><span>Report</span></button>
-  <button type="button" class="nav" id="themeBtn" title="Change theme"><i class="fas fa-moon"></i><span>Dark Mode</span></button>
-  <button type="button" class="nav" id="langBtn" data-nt><i class="fas fa-language"></i><span>বাংলা</span></button>
-  <button type="button" class="nav" id="install" title="Install App"><i class="fas fa-download"></i><span>Install App</span></button>
+  <button type="button" class="nav end" id="install" title="Install App"><i class="fas fa-download"></i><span>Install App</span></button>
   <button type="button" class="nav" id="out" title="Sign out"><i class="fas fa-right-from-bracket"></i><span>Sign out</span></button>
 </aside>
 <main>
@@ -226,7 +215,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
     <div class="ph"><i class="fas fa-database"></i>Backup / Restore</div>
     <div class="pb grid">
       <div class="g full"><label>Download Backup (customers only)</label><small style="color:var(--muted)">Creates a one-time JSON file from the cloud data. Invoice data is not included.</small>
-        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="dl"><i id="dli" class="fas fa-download"></i> <span id="dlt">Download Backup</span></button><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1yYuczLULObc0TrnQ3XlInfD8MH08POfs?usp=drive_link"><i class="fab fa-google-drive"></i> Open Drive Backup</a></div></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="dl"><i id="dli" class="fas fa-download"></i> <span id="dlt">Download Backup</span></button><button type="button" class="btn" id="pdf"><i class="fas fa-file-pdf"></i> Download PDF Report</button><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1yYuczLULObc0TrnQ3XlInfD8MH08POfs?usp=drive_link"><i class="fab fa-google-drive"></i> Open Drive Backup</a></div></div>
       <div class="g full"><label for="file">Restore from Backup</label><input id="file" type="file" accept=".json,application/json"><div id="preview" style="font-size:13px"></div></div>
     </div>
   </section>
@@ -237,6 +226,137 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
 <div id="printArea" aria-hidden="true"></div>
 <footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span></footer>
 </main>
+<script>
+/* ---- English / Bangla switch (saved on this phone; the page reloads once when you change it) ---- */
+(function(){
+  var KEY='rgce_lang',lang='en';
+  try{lang=localStorage.getItem(KEY)==='bn'?'bn':'en'}catch(e){}
+  var BN={
+    'Add Customer':'কাস্টমার যোগ করুন','Customer Register':'কাস্টমার রেজিস্টার','Backup / Restore':'ব্যাকআপ / রিস্টোর',
+    'Install App':'অ্যাপ ইনস্টল করুন','Sign out':'সাইন আউট','This is not the main site.':'এটি মূল সাইট নয়।',
+    'It is a sub site only for adding and editing customers on the server via Android.':'এটি শুধু অ্যান্ড্রয়েড থেকে সার্ভারে কাস্টমার যোগ ও এডিট করার সাব সাইট।',
+    'Loading…':'লোড হচ্ছে…','Sign in':'সাইন ইন','Email':'ইমেইল','Password':'পাসওয়ার্ড',
+    'Set or forgot password':'পাসওয়ার্ড সেট করুন বা ভুলে গেছি','Back to sign in':'সাইন ইনে ফিরুন','Send reset link':'রিসেট লিংক পাঠান',
+    'Add New Customer':'নতুন কাস্টমার যোগ করুন','Customer Name':'কাস্টমারের নাম','Phone Number':'ফোন নম্বর','Address':'ঠিকানা',
+    '— Select —':'— বাছাই করুন —','Custom Address':'নিজের ঠিকানা','Source':'সোর্স','Custom Source':'নিজের সোর্স',
+    'Total Due Amount':'মোট বাকির পরিমাণ','Paid Amount':'পরিশোধিত পরিমাণ','Notes':'নোট','Cancel':'বাতিল','Save Customer':'কাস্টমার সংরক্ষণ করুন',
+    'Search name, phone or address':'নাম, ফোন বা ঠিকানা খুঁজুন','Find a customer':'কাস্টমার খুঁজুন',
+    'SL':'ক্রম','Status':'অবস্থা','Total Due':'মোট বাকি','Total Paid':'মোট পরিশোধ','Current Due':'বর্তমান বাকি','Actions':'অ্যাকশন',
+    'Previous':'আগের','Next':'পরের','Download Backup (customers only)':'ব্যাকআপ ডাউনলোড (শুধু কাস্টমার)',
+    'Creates a one-time JSON file from the cloud data. Invoice data is not included.':'ক্লাউডের ডেটা থেকে একটি JSON ফাইল বানায়। ইনভয়েসের ডেটা এতে থাকে না।',
+    'Download Backup':'ব্যাকআপ ডাউনলোড','Download PDF Report':'PDF রিপোর্ট ডাউনলোড','Open Drive Backup':'ড্রাইভ ব্যাকআপ খুলুন',
+    'Restore from Backup':'ব্যাকআপ থেকে রিস্টোর','Delete Customer':'কাস্টমার মুছুন','Close':'বন্ধ করুন','Show password':'পাসওয়ার্ড দেখান','Hide password':'পাসওয়ার্ড লুকান',
+    'Could not load customers.':'কাস্টমার লোড করা যায়নি।','Hidden Due':'গোপন বাকি','Partial Paid':'আংশিক পরিশোধ','Edit Customer':'কাস্টমার এডিট',
+    'Edit':'এডিট','Delete':'মুছুন','Paid':'পরিশোধিত','Due':'বাকি',
+    'Wait until the current upload finishes, then delete.':'বর্তমান আপলোড শেষ হলে তারপর মুছুন।',
+    'This customer is still waiting to upload. Delete after it is uploaded.':'এই কাস্টমার এখনো আপলোডের অপেক্ষায়। আপলোড হওয়ার পর মুছুন।',
+    'Connect to the internet before deleting.':'মোছার আগে ইন্টারনেটে যুক্ত হোন।','Deleting…':'মোছা হচ্ছে…',
+    'Shop data not found':'দোকানের ডেটা পাওয়া যায়নি','Server connected':'সার্ভারে যুক্ত হয়েছে','Server connecting…':'সার্ভারে যুক্ত হচ্ছে…',
+    'Customer deleted.':'কাস্টমার মুছে ফেলা হয়েছে।','Saving to server…':'সার্ভারে সংরক্ষণ হচ্ছে…','Saved to server. Updating Google Sheet…':'সার্ভারে সংরক্ষিত। গুগল শিট আপডেট হচ্ছে…',
+    'Sheet update failed':'শিট আপডেট ব্যর্থ','Saved to server and Google Sheet':'সার্ভার ও গুগল শিটে সংরক্ষিত',
+    'Enter the customer name.':'কাস্টমারের নাম লিখুন।','Paid amount cannot be more than the total due.':'পরিশোধিত পরিমাণ মোট বাকির চেয়ে বেশি হতে পারবে না।',
+    'Due Added':'বাকি যোগ','Payment Received':'পেমেন্ট গ্রহণ','Saving…':'সংরক্ষণ হচ্ছে…',
+    'No internet. Kept on this phone, uploads when online.':'ইন্টারনেট নেই। ফোনে রাখা হয়েছে, নেট এলে আপলোড হবে।',
+    'No internet. Waiting to connect…':'ইন্টারনেট নেই। যুক্ত হওয়ার অপেক্ষায়…','Signing in…':'সাইন ইন হচ্ছে…','Wrong email or password.':'ইমেইল বা পাসওয়ার্ড ভুল।',
+    'Reset Password':'পাসওয়ার্ড রিসেট','Enter your email to get a password link.':'পাসওয়ার্ডের লিংক পেতে আপনার ইমেইল দিন।',
+    'Sign in with the shop owner account.':'দোকান মালিকের অ্যাকাউন্ট দিয়ে সাইন ইন করুন।','Sending…':'পাঠানো হচ্ছে…',
+    'If this email is registered, a password link has been sent. Check inbox and spam.':'এই ইমেইল নিবন্ধিত থাকলে পাসওয়ার্ডের লিংক পাঠানো হয়েছে। ইনবক্স ও স্প্যাম দেখুন।',
+    'This feature is turned off by the admin.':'এই ফিচারটি অ্যাডমিন বন্ধ রেখেছেন।','This app is temporarily closed by the admin.':'অ্যাডমিন অ্যাপটি সাময়িকভাবে বন্ধ রেখেছেন।',
+    'Customer data is not loaded yet.':'কাস্টমারের ডেটা এখনো লোড হয়নি।','Backup downloaded.':'ব্যাকআপ ডাউনলোড হয়েছে।',
+    'Backup downloaded. Entries still waiting to upload are not in it.':'ব্যাকআপ ডাউনলোড হয়েছে। আপলোডের অপেক্ষায় থাকা এন্ট্রি এতে নেই।',
+    'No customers to report.':'রিপোর্টের জন্য কোনো কাস্টমার নেই।','Print failed.':'প্রিন্ট ব্যর্থ হয়েছে।','Preparing PDF…':'PDF তৈরি হচ্ছে…',
+    'Report too large for online view in this browser.':'এই ব্রাউজারে অনলাইন ভিউয়ের জন্য রিপোর্ট খুব বড়।','Report too large for online view.':'অনলাইন ভিউয়ের জন্য রিপোর্ট খুব বড়।',
+    'PDF downloaded. The QR opens the online copy.':'PDF ডাউনলোড হয়েছে। QR স্ক্যান করলে অনলাইন কপি খুলবে।',
+    'PDF downloaded (no QR: it needs internet).':'PDF ডাউনলোড হয়েছে (QR নেই, এর জন্য ইন্টারনেট লাগে)।',
+    'PDF downloaded. The online copy for the QR is still uploading, keep the internet on.':'PDF ডাউনলোড হয়েছে। QR-এর অনলাইন কপি এখনো আপলোড হচ্ছে, ইন্টারনেট চালু রাখুন।',
+    'PDF downloaded, but the QR online copy was NOT saved (public_reports rule missing in Firebase).':'PDF ডাউনলোড হয়েছে, কিন্তু QR-এর অনলাইন কপি সেভ হয়নি (Firebase-এ public_reports নিয়ম নেই)।',
+    'Invalid backup file.':'ব্যাকআপ ফাইলটি সঠিক নয়।','Confirm Restore':'রিস্টোর নিশ্চিত করুন','Connect to the internet before restoring.':'রিস্টোরের আগে ইন্টারনেটে যুক্ত হোন।',
+    'Wait until waiting entries are uploaded, then restore.':'অপেক্ষমাণ এন্ট্রি আপলোড হলে তারপর রিস্টোর করুন।','Data restored to cloud.':'ডেটা ক্লাউডে রিস্টোর হয়েছে।',
+    'This account is not allowed.':'এই অ্যাকাউন্টের অনুমতি নেই।','Loading customers…':'কাস্টমার লোড হচ্ছে…','Another device':'অন্য ডিভাইস'
+  };
+  var BNP=[
+    [/^Loading… (\d+%)$/,'লোড হচ্ছে… $1'],
+    [/^Server connecting… (\d+%)$/,'সার্ভারে যুক্ত হচ্ছে… $1'],
+    [/^Showing (\d+) to (\d+) of (\d+) customers$/,'$3 জন কাস্টমারের মধ্যে $1 থেকে $2 দেখানো হচ্ছে'],
+    [/^Are you sure you want to delete (.*)\? This cannot be undone\.$/,function(m,n){return 'আপনি কি নিশ্চিত যে '+(n==='this customer'?'এই কাস্টমারকে':n+'-কে')+' মুছে ফেলবেন? এটি ফেরানো যাবে না।'}],
+    [/^Delete failed: (.*)$/,'মোছা যায়নি: $1'],
+    [/^(Edit|Delete): (.*)$/,function(m,a,n){return (a==='Edit'?'এডিট':'মুছুন')+': '+(n==='customer'?'কাস্টমার':n)}],
+    [/^This phone number belongs to (.*)\. Save anyway\?$/,'এই ফোন নম্বরটি $1-এর। তবুও সংরক্ষণ করবেন?'],
+    [/^Saved to server\. Transaction sheet not updated: (.*)$/,'সার্ভারে সংরক্ষিত। লেনদেন শিট আপডেট হয়নি: $1'],
+    [/^Saved to server\. Sheet not updated: (.*)$/,'সার্ভারে সংরক্ষিত। শিট আপডেট হয়নি: $1'],
+    [/^Not uploaded yet: (.*?)\. It is kept on this phone\.$/,'এখনো আপলোড হয়নি: $1। এটি ফোনে রাখা আছে।'],
+    [/^Updated: (.*)$/,'আপডেট হয়েছে: $1'],[/^Added: (.*)$/,'যোগ হয়েছে: $1'],
+    [/^Sign-in failed: (.*)$/,'সাইন ইন ব্যর্থ: $1'],[/^Could not send: (.*)$/,'পাঠানো যায়নি: $1'],
+    [/^PDF could not be created: (.*)$/,'PDF তৈরি করা যায়নি: $1'],[/^Restore failed: (.*)$/,'রিস্টোর ব্যর্থ: $1'],[/^Could not load: (.*)$/,'লোড করা যায়নি: $1'],
+    [/^PDF downloaded, but the QR online copy was NOT saved: (.*)$/,'PDF ডাউনলোড হয়েছে, কিন্তু QR-এর অনলাইন কপি সেভ হয়নি: $1'],
+    [/^Found (\d+) customers\.$/,'$1 জন কাস্টমার পাওয়া গেছে।'],
+    [/^Replace all (\d+) customers on the server with (\d+) from this file\? A copy of the current data will also be downloaded\.$/,'সার্ভারের সব $1 জন কাস্টমার এই ফাইলের $2 জন দিয়ে বদলাবেন? বর্তমান ডেটার একটি কপিও ডাউনলোড হবে।'],
+    [/^(.*) (increased|decreased) by (.*)$/,function(m,k,d,v){return k+' '+v+' '+(d==='increased'?'বেড়েছে':'কমেছে')}],
+    [/^🔄 (.*?) changed (.*)$/,function(m,n,r){return '🔄 '+(n==='Another device'?'অন্য ডিভাইস':n)+' পরিবর্তন করেছে '+r}]
+  ];
+  var SUB=[[' (waiting to upload)',' (আপলোডের অপেক্ষায়)'],[' (new)',' (নতুন)'],[' (deleted)',' (মুছে ফেলা)'],[' updated',' আপডেট'],[' more',' আরও']];
+  function tr(str){
+    if(lang!=='bn'||typeof str!=='string')return str;
+    var t=str.trim();if(!t)return str;
+    var arrow='',m=t.match(/^(.*?)( [▲▼])$/);if(m){t=m[1];arrow=m[2]}
+    var r=BN[t];
+    if(r===undefined){for(var i=0;i<BNP.length;i++){if(BNP[i][0].test(t)){r=t.replace(BNP[i][0],BNP[i][1]);break}}}
+    if(r===undefined){var u=t,ch=false;for(var j=0;j<SUB.length;j++){if(u.indexOf(SUB[j][0])>-1){u=u.split(SUB[j][0]).join(SUB[j][1]);ch=true}}if(ch)r=u}
+    if(r===undefined)return str;
+    return str.replace(m?m[1]:t,r);
+  }
+  window.rgceTr=tr;window.rgceLang=lang;
+  if(lang==='bn'){
+    var _a=window.alert,_c=window.confirm;
+    window.alert=function(x){return _a.call(window,tr(String(x)))};
+    window.confirm=function(x){return _c.call(window,tr(String(x)))};
+    document.documentElement.lang='bn';
+  }
+  var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,NOSCRIPT:1,SVG:1};
+  var busy=false;
+  function skipNode(n){
+    for(var p=n.nodeType===3?n.parentNode:n;p&&p.nodeType===1;p=p.parentNode){
+      if(SKIP[p.nodeName.toUpperCase()]||p.id==='printArea')return true;
+      if(p.nodeName==='OPTION'&&!p.hasAttribute('value'))return true;   /* option text is also its value */
+    }
+    return false;
+  }
+  var ATTR=['placeholder','title','aria-label'];
+  function doEl(el){
+    for(var i=0;i<ATTR.length;i++){var v=el.getAttribute&&el.getAttribute(ATTR[i]);if(v){var x=tr(v);if(x!==v)el.setAttribute(ATTR[i],x)}}
+  }
+  function inPrint(n){for(var p=n;p&&p.nodeType===1;p=p.parentNode){if(p.id==='printArea')return true}return false}
+  function doAttrs(el){if(!inPrint(el))doEl(el)}
+  function walk(root){
+    if(!root)return;
+    if(root.nodeType===3){if(skipNode(root))return;var o=root.nodeValue,x=tr(o);if(x!==o)root.nodeValue=x;return}
+    if(root.nodeType!==1)return;
+    doAttrs(root);
+    if(skipNode(root))return;
+    for(var c=root.firstChild;c;c=c.nextSibling)walk(c);
+  }
+  function start(){
+    if(lang==='bn'){
+      busy=true;walk(document.body);busy=false;
+      new MutationObserver(function(ms){
+        if(busy)return;busy=true;
+        try{ms.forEach(function(m){
+          if(m.type==='childList')m.addedNodes.forEach(walk);
+          else if(m.type==='characterData')walk(m.target);
+          else if(m.type==='attributes')doAttrs(m.target);
+        })}finally{busy=false}
+      }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR});
+    }
+    var b=document.getElementById('langBtn');
+    if(b){
+      b.textContent=lang==='bn'?'English':'বাংলা';
+      b.setAttribute('aria-label',lang==='bn'?'Switch to English':'বাংলায় দেখুন');
+      b.onclick=function(){try{localStorage.setItem(KEY,lang==='bn'?'en':'bn')}catch(e){}location.reload()};
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 <script>
 /* percentage progress shown in the status line: starts at once, creeps up while waiting, jumps to 100% when the server answers */
 window.RGP=(function(){
@@ -368,7 +488,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
     var rows = cfg.rows, shop = cfg.shop;
     var pcts = COLS.map(function (c) { return c[1]; }), cx = [0], i;
     for (i = 0; i < pcts.length; i++) cx.push(cx[i] + CW * pcts[i] / 100);
-    var BOT = 984, ROWMAX = 978.7, FOOT = 1008, STACK_H = 172, COMPACT_H = 82, GAP = 15, HDR = 19, ROW = 22;
+    var BOT = 984, ROWMAX = 978.7, FOOT = 1008, STACK_H = 172, COMPACT_H = 82, GAP = 15, HDR = 19;
 
     /* row heights: wrapped cells make a taller row */
     var prep = rows.map(function (r) {
@@ -380,7 +500,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
     /* pagination */
     var pages = [], idx = 0;
     while (true) {
-      var first = pages.length === 0, top = first ? 153 : 49, y = top + HDR, k = idx, end;
+      var first = pages.length === 0, top = first ? 153 : 49, y = top + HDR, k = idx;
       function fitsUntil(limit) { var yy = top + HDR, j = idx; while (j < prep.length && yy + prep[j].h + 1 + GAP <= limit) { yy += prep[j].h; j++; } return j; }
       if (fitsUntil(FOOT - STACK_H) >= prep.length) { pages.push({ from: idx, to: prep.length, last: 's', top: top, bot: FOOT - STACK_H }); break; }
       if (fitsUntil(FOOT - COMPACT_H) >= prep.length) { pages.push({ from: idx, to: prep.length, last: 'c', top: top, bot: FOOT - COMPACT_H }); break; }
@@ -392,7 +512,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
 
     var date = cfg.date, qrUrl = cfg.url || '';
     var out = pages.map(function (pg, pn) {
-      var P = new Page(), first = pn === 0, y0;
+      var P = new Page(), first = pn === 0;
       if (first) {
         /* header: brand | QR | title + meta */
         P.logo(0, 7, 42, 9, !!cfg.logo);
@@ -411,7 +531,6 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
         P.hline(0, 90, CW, 1.5);
         /* filters note: left bar + text */
         P.fillRect(0, 105.5, 2, 23.3);
-        var fa = 'Filters applied: ', fw = F.b.width(fa, 9.5, 0);
         P.text(F.b, 'F2', 9.5, 10, 110.5, 13.3, 'Filters applied:');
         P.text(F.r, 'F1', 9.5, 10 + F.b.width('Filters applied:', 9.5, 0) + F.r.width(' ', 9.5, 0), 110.5, 13.3, cfg.filters);
         P.text(F.x, 'F3', 10, 0, 132.8, 13.5, 'CUSTOMERS', { ls: 0.7 });
@@ -424,7 +543,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
         P.hline(0, 44, CW, 1);
       }
       /* table */
-      var T = pg.top, B = pg.bot, ry = T + HDR, j, c;
+      var T = pg.top, B = pg.bot, ry = T + HDR, j;
       var lines = [T, T + HDR], items = prep.slice(pg.from, pg.to);
       items.forEach(function (it) { ry += it.h; lines.push(ry); });
       lines.push(B);
@@ -916,23 +1035,6 @@ $('install').onclick=()=>{
 const wide=matchMedia('(min-width:900px)');
 document.body.classList.toggle('side-open',wide.matches);
 $('burger').onclick=()=>document.body.classList.toggle('side-open');
-/* theme: follows the phone/PC setting until the user taps the sidebar theme icon; the choice is remembered */
-const themeBtn=$('themeBtn'),darkMq=matchMedia('(prefers-color-scheme:dark)');
-const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':darkMq.matches};
-function paintTheme(){
-  const d=isDark();
-  themeBtn.querySelector('i').className=d?'fas fa-sun':'fas fa-moon';
-  themeBtn.querySelector('span').textContent=d?'Light Mode':'Dark Mode';
-  themeBtn.title=d?'Switch to light theme':'Switch to dark theme';
-}
-themeBtn.onclick=()=>{
-  const n=isDark()?'light':'dark';
-  document.documentElement.dataset.theme=n;
-  try{localStorage.setItem('rgce_theme',n)}catch(e){}
-  paintTheme();
-};
-darkMq.addEventListener('change',paintTheme);
-paintTheme();
 /* each menu item has its own address; 404.html (a copy of this file) makes refresh work on GitHub Pages */
 const PAGES={add:['add','Add Customer'],reg:['register','Customer Register'],bak:['backup','Backup / Restore']};
 const BASE=location.pathname.replace(/\/(add|register|backup|reset|index\.html|404\.html)?\/?$/,'/');
@@ -996,7 +1098,7 @@ const printReport=()=>{
   pa.replaceChildren(head,box,t);
   document.title='RGCE_Customer_Report_'+d.toISOString().slice(0,10);
   addEventListener('afterprint',()=>{document.title=old;pa.replaceChildren()},{once:true});
-  Promise.race([document.fonts?Promise.all([document.fonts.load('400 11px "Hind Siliguri"','\u0985'),document.fonts.load('700 11px "Hind Siliguri"','\u0985')]).catch(()=>0):0,new Promise(r=>setTimeout(r,1500))]).then(()=>setTimeout(()=>{try{window.print()}catch(e){toast('Print failed.','error')}},150));
+  setTimeout(()=>{try{window.print()}catch(e){toast('Print failed.','error')}},150);
 };
 
 /* ---- PDF report: one tap = file saved, same design as the main app's Customer Report ---- */
@@ -1088,7 +1190,6 @@ setInterval(dlFlush,60000);setTimeout(dlFlush,8000);
 let rpBusy=false;
 $('pdf').onclick=async()=>{
   if(!can('pdf'))return denied();
-  if(!wide.matches)document.body.classList.remove('side-open');
   if(!loaded)return toast('Customer data is not loaded yet.');
   const list=view().map(row);
   if(!list.length)return toast('No customers to report.');
@@ -1097,7 +1198,7 @@ $('pdf').onclick=async()=>{
   const rows=list.map((r,i)=>[String(i+1),r.name+(r.c.wait?' (waiting to upload)':''),r.address,r.source,rpFm(r.due)+(r.status==='Hidden Due'?' (Hidden)':''),rpFm(r.paid),rpFm(r.cur),r.status]);
   if(!R.supported(rows.map(r=>r.join(' ')).join(' ')))return printReport();   /* e.g. Bangla names: use the print window so nothing is lost */
   if(rpBusy)return;rpBusy=true;
-  const b=$('pdf'),sp=b.querySelector('span'),ic=b.querySelector('i'),old=sp.textContent,oic=ic.className;b.disabled=true;sp.textContent='Preparing\u2026';ic.className='fas fa-circle-notch fa-spin';
+  const b=$('pdf'),old=b.textContent;b.disabled=true;b.textContent='Preparing PDF\u2026';
   try{
     const now=new Date(),date=now.toLocaleDateString('en-GB'),rid=Array.from(crypto.getRandomValues(new Uint8Array(14)),x=>RP_ALPHA[x%32]).join(''),url=RP_BASE+'?rpt='+rid;
     const [qr,logo]=await Promise.all([rpQr(url),rpLogo()]);
@@ -1120,7 +1221,7 @@ $('pdf').onclick=async()=>{
     else toast(r&&r.code==='permission-denied'?'PDF downloaded, but the QR online copy was NOT saved (public_reports rule missing in Firebase).':'PDF downloaded, but the QR online copy was NOT saved: '+((r&&r.message)||'error'),'warning');
   }catch(e){
     console.warn('pdf',e);toast('PDF could not be created: '+((e&&e.message)||'error'),'error');
-  }finally{rpBusy=false;b.disabled=false;sp.textContent=old;ic.className=oic}
+  }finally{rpBusy=false;b.disabled=false;b.textContent=old}
 };
 $('file').onchange=async e=>{
   if(!can('restore')){e.target.value='';return denied()}
@@ -1183,202 +1284,6 @@ onAuthStateChanged(auth,u=>{
     if(first){PG.done('Server connected');ui();flush()}
   },e=>say('Could not load: '+e.message,true));
 });
-</script>
-<script>
-/* English / Bangla switch. English stays in the normal font; Bangla text uses Hind Siliguri (see @font-face unicode-range).
-   The app's own code is untouched: visible English text is swapped for Bangla here, and swapped back when you tap "English". */
-(function(){
-'use strict';
-var KEY='rgce_lang',lang='en';
-try{if(localStorage.getItem(KEY)==='bn')lang='bn'}catch(e){}
-var D={
-'RGCE Add Customer':'RGCE গ্রাহক যোগ',
-'Add Customer':'গ্রাহক যোগ করুন',
-'Customer Register':'গ্রাহক তালিকা',
-'Backup / Restore':'ব্যাকআপ / রিস্টোর',
-'Report':'রিপোর্ট',
-'Dark Mode':'ডার্ক মোড','Light Mode':'লাইট মোড',
-'Change theme':'থিম পরিবর্তন','Switch to light theme':'লাইট থিমে যান','Switch to dark theme':'ডার্ক থিমে যান',
-'Install App':'অ্যাপ ইনস্টল করুন','Sign out':'সাইন আউট',
-'This is not the main site.':'এটি মূল সাইট নয়।',
-'It is a sub site only for adding and editing customers on the server via Android.':'এটি একটি সাব সাইট, শুধু অ্যান্ড্রয়েড থেকে সার্ভারে গ্রাহক যোগ ও সম্পাদনার জন্য।',
-'Loading…':'লোড হচ্ছে…',
-'Sign in':'সাইন ইন','Signing in…':'সাইন ইন হচ্ছে…','Email':'ইমেইল','Password':'পাসওয়ার্ড',
-'Show password':'পাসওয়ার্ড দেখান','Hide password':'পাসওয়ার্ড লুকান',
-'Set or forgot password':'পাসওয়ার্ড সেট করুন / ভুলে গেছেন',
-'Back to sign in':'সাইন ইনে ফিরে যান','Send reset link':'রিসেট লিংক পাঠান',
-'Reset Password':'পাসওয়ার্ড রিসেট',
-'Add New Customer':'নতুন গ্রাহক যোগ করুন','Edit Customer':'গ্রাহক সম্পাদনা',
-'Customer Name':'গ্রাহকের নাম','Phone Number':'ফোন নম্বর','Address':'ঠিকানা',
-'— Select —':'— বাছাই করুন —','Other':'অন্যান্য',
-'Custom Address':'অন্য ঠিকানা','Source':'সোর্স','Custom Source':'অন্য সোর্স',
-'Total Due Amount':'মোট বাকির পরিমাণ','Paid Amount':'পরিশোধের পরিমাণ','Notes':'নোট',
-'Cancel':'বাতিল','Save Customer':'গ্রাহক সংরক্ষণ করুন',
-'SL':'ক্রম','Status':'অবস্থা','Total Due':'মোট বাকি','Total Paid':'মোট পরিশোধ','Current Due':'বর্তমান বাকি','Actions':'অ্যাকশন',
-'Search name, phone or address':'নাম, ফোন বা ঠিকানা দিয়ে খুঁজুন','Find a customer':'গ্রাহক খুঁজুন',
-'Previous':'আগের','Next':'পরের',
-'Due':'বাকি','Paid':'পরিশোধিত','Partial Paid':'আংশিক পরিশোধ','Hidden Due':'গোপন বাকি',
-'Edit':'সম্পাদনা','Delete':'মুছুন',
-'Download Backup (customers only)':'ব্যাকআপ ডাউনলোড (শুধু গ্রাহক)',
-'Creates a one-time JSON file from the cloud data. Invoice data is not included.':'ক্লাউডের ডাটা থেকে একবারের জন্য একটি JSON ফাইল তৈরি হবে। ইনভয়েসের ডাটা এতে থাকে না।',
-'Download Backup':'ব্যাকআপ ডাউনলোড','Open Drive Backup':'ড্রাইভ ব্যাকআপ খুলুন',
-'Restore from Backup':'ব্যাকআপ থেকে রিস্টোর','Invalid backup file.':'ব্যাকআপ ফাইলটি সঠিক নয়।','Confirm Restore':'রিস্টোর নিশ্চিত করুন',
-'Delete Customer':'গ্রাহক মুছুন','Close':'বন্ধ করুন',
-'Are you sure you want to delete':'আপনি কি নিশ্চিত যে মুছে ফেলতে চান:',
-'? This cannot be undone.':'? এটি আর ফেরানো যাবে না।',
-'Powered by':'নির্মাতা:',
-'this customer':'এই গ্রাহক',
-/* status line */
-'Server connecting…':'সার্ভারে সংযোগ হচ্ছে…','Server connected':'সার্ভার সংযুক্ত',
-'No internet. Waiting to connect…':'ইন্টারনেট নেই। সংযোগের অপেক্ষায়…',
-'Saving to server…':'সার্ভারে সংরক্ষণ হচ্ছে…','Saving…':'সংরক্ষণ হচ্ছে…','Deleting…':'মুছে ফেলা হচ্ছে…','Sending…':'পাঠানো হচ্ছে…','Preparing…':'প্রস্তুত হচ্ছে…',
-'Sign in with the shop owner account.':'দোকান মালিকের অ্যাকাউন্ট দিয়ে সাইন ইন করুন।',
-'Enter your email to get a password link.':'পাসওয়ার্ড লিংক পেতে আপনার ইমেইল দিন।',
-'Wrong email or password.':'ইমেইল বা পাসওয়ার্ড ভুল।',
-'If this email is registered, a password link has been sent. Check inbox and spam.':'ইমেইলটি নিবন্ধিত থাকলে পাসওয়ার্ড লিংক পাঠানো হয়েছে। ইনবক্স ও স্প্যাম দেখুন।',
-'Enter the customer name.':'গ্রাহকের নাম লিখুন।',
-'No internet. Kept on this phone, uploads when online.':'ইন্টারনেট নেই। ফোনে রাখা হয়েছে, অনলাইনে এলে আপলোড হবে।',
-'Saved to server. Updating Google Sheet…':'সার্ভারে সংরক্ষিত। গুগল শিট আপডেট হচ্ছে…',
-'Saved to server and Google Sheet':'সার্ভার ও গুগল শিটে সংরক্ষিত',
-'Could not load customers.':'গ্রাহকদের লোড করা যায়নি।',
-'This account is not allowed.':'এই অ্যাকাউন্টের অনুমতি নেই।',
-/* toasts */
-'This feature is turned off by the admin.':'এই সুবিধাটি অ্যাডমিন বন্ধ করে রেখেছেন।',
-'Wait until the current upload finishes, then delete.':'চলমান আপলোড শেষ হওয়া পর্যন্ত অপেক্ষা করুন, তারপর মুছুন।',
-'This customer is still waiting to upload. Delete after it is uploaded.':'এই গ্রাহক এখনও আপলোডের অপেক্ষায় আছেন। আপলোড হওয়ার পর মুছুন।',
-'Connect to the internet before deleting.':'মোছার আগে ইন্টারনেটে সংযুক্ত হন।',
-'Customer deleted.':'গ্রাহক মুছে ফেলা হয়েছে।',
-'Customer data is not loaded yet.':'গ্রাহকের ডাটা এখনও লোড হয়নি।',
-'No customers to report.':'রিপোর্টের জন্য কোনো গ্রাহক নেই।',
-'Backup downloaded.':'ব্যাকআপ ডাউনলোড হয়েছে।',
-'Backup downloaded. Entries still waiting to upload are not in it.':'ব্যাকআপ ডাউনলোড হয়েছে। আপলোডের অপেক্ষায় থাকা এন্ট্রি এতে নেই।',
-'PDF downloaded. The QR opens the online copy.':'PDF ডাউনলোড হয়েছে। QR স্ক্যান করলে অনলাইন কপি খুলবে।',
-'PDF downloaded (no QR: it needs internet).':'PDF ডাউনলোড হয়েছে (QR নেই, কারণ ইন্টারনেট লাগে)।',
-'PDF downloaded. The online copy for the QR is still uploading, keep the internet on.':'PDF ডাউনলোড হয়েছে। QR-এর অনলাইন কপি এখনও আপলোড হচ্ছে, ইন্টারনেট চালু রাখুন।',
-'Print failed.':'প্রিন্ট করা যায়নি।',
-'Connect to the internet before restoring.':'রিস্টোরের আগে ইন্টারনেটে সংযুক্ত হন।',
-'Wait until waiting entries are uploaded, then restore.':'অপেক্ষমাণ এন্ট্রি আপলোড হওয়া পর্যন্ত অপেক্ষা করুন, তারপর রিস্টোর করুন।',
-'Data restored to cloud.':'ডাটা ক্লাউডে রিস্টোর হয়েছে।',
-'Paid amount cannot be more than the total due.':'পরিশোধের পরিমাণ মোট বাকির চেয়ে বেশি হতে পারে না।',
-'This app is temporarily closed by the admin.':'অ্যাডমিন অ্যাপটি সাময়িকভাবে বন্ধ রেখেছেন।',
-/* print report */
-'Customer Report':'গ্রাহক রিপোর্ট','Customers':'গ্রাহক','Phone':'ফোন','Total':'মোট',
-/* page titles */
-'RGCE Add Customer':'RGCE গ্রাহক যোগ'
-};
-var R={};Object.keys(D).forEach(function(k){R[D[k]]=k});
-var UN={Edit:'সম্পাদনা',Delete:'মুছুন'};
-function tr0(t){
-  if(Object.prototype.hasOwnProperty.call(D,t))return D[t];
-  var m,b;
-  if((m=/^(.+?)\s*(\d+%)$/.exec(t))){b=tr0(m[1]);return b?b+' '+m[2]:null}
-  if((m=/^(.+?)( [▲▼])$/.exec(t))){b=tr0(m[1]);return b?b+m[2]:null}
-  if((m=/^Showing (\d+) to (\d+) of (\d+) customers$/.exec(t)))return m[3]+' জন গ্রাহকের মধ্যে '+m[1]+' থেকে '+m[2]+' দেখাচ্ছে';
-  if((m=/^(.*) \(waiting to upload\)$/.exec(t)))return m[1]+' (আপলোডের অপেক্ষায়)';
-  if((m=/^(Edit|Delete): (.*)$/.exec(t)))return UN[m[1]]+': '+m[2];
-  if((m=/^Found (\d+) customers\.$/.exec(t)))return m[1]+' জন গ্রাহক পাওয়া গেছে।';
-  if((m=/^(Updated|Added): (.*)$/.exec(t)))return (m[1]==='Added'?'যোগ হয়েছে: ':'আপডেট হয়েছে: ')+m[2];
-  if((m=/^(.+) \| RGCE$/.exec(t))){b=tr0(m[1]);return b?b+' | RGCE':null}
-  if((m=/^Sign-in failed: (.*)$/.exec(t)))return 'সাইন ইন ব্যর্থ: '+m[1];
-  if((m=/^Could not send: (.*)$/.exec(t)))return 'পাঠানো যায়নি: '+m[1];
-  if((m=/^Could not load: (.*)$/.exec(t)))return 'লোড করা যায়নি: '+m[1];
-  if((m=/^Delete failed: (.*)$/.exec(t)))return 'মোছা ব্যর্থ: '+m[1];
-  if((m=/^Restore failed: (.*)$/.exec(t)))return 'রিস্টোর ব্যর্থ: '+m[1];
-  if((m=/^PDF could not be created: (.*)$/.exec(t)))return 'PDF তৈরি করা যায়নি: '+m[1];
-  if((m=/^Saved to server\. Sheet not updated: (.*)$/.exec(t)))return 'সার্ভারে সংরক্ষিত। শিট আপডেট হয়নি: '+m[1];
-  if((m=/^Saved to server\. Transaction sheet not updated: (.*)$/.exec(t)))return 'সার্ভারে সংরক্ষিত। লেনদেনের শিট আপডেট হয়নি: '+m[1];
-  if((m=/^Not uploaded yet: (.*)\. It is kept on this phone\.$/.exec(t)))return 'এখনও আপলোড হয়নি: '+m[1]+'। এটি এই ফোনে রাখা আছে।';
-  if((m=/^This phone number belongs to (.*)\. Save anyway\?$/.exec(t)))return 'এই ফোন নম্বরটি '+m[1]+'-এর। তবুও সংরক্ষণ করবেন?';
-  if((m=/^Replace all (\d+) customers on the server with (\d+) from this file\? A copy of the current data will also be downloaded\.$/.exec(t)))return 'সার্ভারের সব '+m[1]+' জন গ্রাহকের বদলে এই ফাইলের '+m[2]+' জন বসাবেন? বর্তমান ডাটার একটি কপিও ডাউনলোড হবে।';
-  if((m=/^Generated: (.*)$/.exec(t)))return 'তৈরি: '+m[1];
-  if((m=/^PDF downloaded, but the QR online copy was NOT saved(.*)$/.exec(t)))return 'PDF ডাউনলোড হয়েছে, কিন্তু QR-এর অনলাইন কপি সংরক্ষিত হয়নি'+m[1];
-  if((m=/^🔄 (.*) changed (.*) · (.*)$/.exec(t))){
-    var c=m[2].replace(/ \(new\)/g,' (নতুন)').replace(/ \(deleted\)/g,' (মুছে ফেলা)').replace(/: ([^|]*)/g,function(x,y){return ': '+y.replace(/\bdue (\d+)/g,'বাকি $1').replace(/\bpaid (\d+)/g,'পরিশোধ $1')}).replace(/ updated/g,' আপডেট হয়েছে').replace(/\| \+(\d+) more/g,'| আরও $1');
-    return '🔄 '+(m[1]==='Another device'?'অন্য ডিভাইস':m[1])+' পরিবর্তন করেছে: '+c+' · '+m[3];
-  }
-  return null;
-}
-function tr(s){var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s);if(!m[2])return null;var r=tr0(m[2]);return r==null?null:m[1]+r+m[3]}
-/* Bangla -> English for text that the app rebuilt from Bangla text itself (sort arrows, % counters) */
-function back(s){
-  var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s);if(!m[2])return null;var t=m[2],x,b;
-  if(Object.prototype.hasOwnProperty.call(R,t))return m[1]+R[t]+m[3];
-  if((x=/^(.+?)\s*(\d+%)$/.exec(t))&&R[x[1]])return m[1]+R[x[1]]+' '+x[2]+m[3];
-  if((x=/^(.+?)( [▲▼])$/.exec(t))&&R[x[1]])return m[1]+R[x[1]]+x[2]+m[3];
-  return null;
-}
-var ATTRS=['title','aria-label','placeholder'];
-function skipNode(n){
-  var p=n.parentNode;if(!p)return true;
-  var g=p.nodeName;if(g==='SCRIPT'||g==='STYLE'||g==='TEXTAREA'||g==='NOSCRIPT')return true;
-  return !!(p.closest&&p.closest('[data-nt]'));
-}
-function doText(n){
-  if(skipNode(n))return;
-  var r=n.__r;
-  if(lang==='bn'){
-    if(r&&n.data===r.bn)return;
-    var en=n.data,b=tr(en);
-    if(b!=null&&b!==en){n.__r={en:en,bn:b};n.data=b}else n.__r=null;
-  }else{
-    if(r&&n.data===r.bn){n.data=r.en;n.__r=null;return}
-    var e=back(n.data);if(e!=null)n.data=e;
-  }
-}
-function doAttr(el,name){
-  if(el.closest&&el.closest('[data-nt]'))return;
-  var v=el.getAttribute(name);if(v==null)return;
-  var a=el.__a||(el.__a={}),r=a[name];
-  if(lang==='bn'){
-    if(r&&v===r.bn)return;
-    var b=tr(v);
-    if(b!=null&&b!==v){a[name]={en:v,bn:b};el.setAttribute(name,b)}else a[name]=null;
-  }else if(r&&v===r.bn){el.setAttribute(name,r.en);a[name]=null}
-}
-function scan(root){
-  if(root.nodeType===3){doText(root);return}
-  if(root.nodeType!==1&&root.nodeType!==9&&root.nodeType!==11)return;
-  var w=document.createTreeWalker(root,4),n;
-  while((n=w.nextNode()))doText(n);
-  var els=root.querySelectorAll?root.querySelectorAll('[title],[aria-label],[placeholder]'):[];
-  Array.prototype.forEach.call(els,function(el){ATTRS.forEach(function(a){doAttr(el,a)})});
-  if(root.nodeType===1)ATTRS.forEach(function(a){doAttr(root,a)});
-}
-var CFG={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS};
-var obs=new MutationObserver(function(recs){
-  if(lang!=='bn')return;
-  obs.disconnect();
-  try{
-    recs.forEach(function(r){
-      if(r.type==='attributes')doAttr(r.target,r.attributeName);
-      else if(r.type==='characterData')doText(r.target);
-      else Array.prototype.forEach.call(r.addedNodes,scan);
-    });
-  }finally{obs.observe(document.documentElement,CFG)}
-});
-/* native dialogs */
-var oa=window.alert,oc=window.confirm;
-window.alert=function(m){return oa.call(window,lang==='bn'?(tr(String(m))||m):m)};
-window.confirm=function(m){return oc.call(window,lang==='bn'?(tr(String(m))||m):m)};
-function paintBtn(){
-  var b=document.getElementById('langBtn');if(!b)return;
-  b.querySelector('span').textContent=lang==='bn'?'English':'বাংলা';
-  b.setAttribute('aria-label',lang==='bn'?'Switch to English':'বাংলায় দেখুন');
-}
-function apply(){
-  document.documentElement.lang=lang==='bn'?'bn':'en';
-  obs.disconnect();
-  try{scan(document.documentElement)}finally{obs.observe(document.documentElement,CFG)}
-  paintBtn();
-}
-function set(l){
-  lang=l;try{localStorage.setItem(KEY,l)}catch(e){}
-  apply();
-}
-var b=document.getElementById('langBtn');
-if(b)b.onclick=function(){set(lang==='bn'?'en':'bn')};
-apply();
-})();
 </script>
 </body>
 </html>
