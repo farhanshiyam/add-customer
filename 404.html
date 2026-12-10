@@ -35,7 +35,7 @@ body>*:not(#printArea){display:none!important}
 .rp-tbl thead{display:table-header-group}.rp-tbl tfoot{display:table-row-group}.rp-tbl tr{break-inside:avoid}
 .rp-tbl tfoot td{font-weight:700;background:#f3f3f3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif}
+body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Hind Siliguri","Noto Sans Bengali",sans-serif}
 .top{background:var(--panel);border-bottom:3px solid var(--primary);padding:10px 14px}
 .top div{max-width:960px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .top small{color:var(--muted)}
@@ -125,8 +125,12 @@ body.has-side{padding-left:64px}body.has-side .side{display:flex}body.has-side .
 .side-open .who{display:block;padding:6px 12px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 @media(min-width:900px){body.has-side.side-open{padding-left:250px}.side-open .side{box-shadow:none}}
 html:not(.can-install) #install{display:none}html:not(.can-install) #out{margin-top:auto}
+.rsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.rsum>div{border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--alt)}
+.rsum b{display:block;font-size:18px}.rsum small{color:var(--muted)}
+body.has-side #langBtn{display:none}
 #app>[data-view]{display:none}
-#app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=bak]>[data-view=bak]{display:block}
+#app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=rpt]>[data-view=rpt],#app[data-v=bak]>[data-view=bak]{display:block}
 textarea[readonly]{background:var(--alt);color:var(--muted)}
 #eye{position:absolute;right:2px;top:2px;bottom:2px;width:40px;border:0;background:none;color:var(--muted);cursor:pointer}
 td .acts{display:flex;gap:2px;white-space:nowrap}
@@ -141,7 +145,7 @@ td .sb:focus-visible{outline:2px solid var(--c1);outline-offset:-4px;border-radi
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 /* feature access set in the admin app: html[data-no] lists the turned-off features */
-html[data-no~="add"] [data-go="add"],html[data-no~="reg"] [data-go="reg"],html[data-no~="bak"] [data-go="bak"],
+html[data-no~="add"] [data-go="add"],html[data-no~="reg"] [data-go="reg"],html[data-no~="bak"] [data-go="bak"],html[data-no~="rpt"] [data-go="rpt"],
 html[data-no~="edit"] .acts button[title="Edit"],html[data-no~="del"] .acts button[title="Delete"],
 html[data-no~="dl"] #dl,html[data-no~="pdf"] #pdf,html[data-no~="drive"] a[href*="drive.google.com"],
 html[data-no~="restore"] label[for="file"],html[data-no~="restore"] #file,html[data-no~="restore"] #preview,
@@ -150,10 +154,16 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
 </style>
 <script>
 (function(){
-  var base=location.pathname.replace(/\/(add|register|backup|reset|index\.html|404\.html)?\/?$/,'/');
+  var base=location.pathname.replace(/\/(add|register|report|backup|reset|index\.html|404\.html)?\/?$/,'/');
   [['manifest','manifest.json'],['icon','icon-192.png'],['apple-touch-icon','icon-192.png']].forEach(function(x){
     var l=document.createElement('link');l.rel=x[0];l.href=base+x[1];document.head.appendChild(l);
   });
+  /* Hind Siliguri (Bangla) - font files sit in the same folder as this page */
+  var fs=document.createElement('style');
+  fs.textContent=[['Regular',400],['Medium',500],['SemiBold',600],['Bold',700]].map(function(w){
+    return '@font-face{font-family:"Hind Siliguri";font-style:normal;font-weight:'+w[1]+';font-display:swap;src:url("'+base+'HindSiliguri-'+w[0]+'.woff2") format("woff2")}';
+  }).join('')+'html[lang="bn"] body{font-family:"Hind Siliguri",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif}';
+  document.head.appendChild(fs);
   if('serviceWorker' in navigator)navigator.serviceWorker.register(base+'sw.js').catch(function(){});
   addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.installEvent=e;document.documentElement.classList.add('can-install')});
   addEventListener('appinstalled',function(){document.documentElement.classList.remove('can-install')});
@@ -169,7 +179,9 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   <button type="button" class="nav" data-go="add" aria-current="page" title="Add Customer"><i class="fas fa-user-plus"></i><span>Add Customer</span></button>
   <button type="button" class="nav" data-go="reg" title="Customer Register"><i class="fas fa-users"></i><span>Customer Register</span></button>
   <button type="button" class="nav" data-go="bak" title="Backup / Restore"><i class="fas fa-database"></i><span>Backup / Restore</span></button>
-  <button type="button" class="nav end" id="install" title="Install App"><i class="fas fa-download"></i><span>Install App</span></button>
+  <button type="button" class="nav" data-go="rpt" title="Report"><i class="fas fa-file-pdf"></i><span>Report</span></button>
+  <button type="button" class="nav end" id="langNav" title="বাংলা"><i class="fas fa-language"></i><span id="langNavTx">বাংলা</span></button>
+  <button type="button" class="nav" id="install" title="Install App"><i class="fas fa-download"></i><span>Install App</span></button>
   <button type="button" class="nav" id="out" title="Sign out"><i class="fas fa-right-from-bracket"></i><span>Sign out</span></button>
 </aside>
 <main>
@@ -211,11 +223,19 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
     <div class="pb"><input id="q" type="search" aria-label="Find a customer" placeholder="Search name, phone or address"><div class="tw"><table><thead><tr id="head"><th data-s="sl">SL</th><th data-s="name">Customer Name</th><th data-s="address">Address</th><th data-s="source">Source</th><th data-s="status">Status</th><th data-s="due">Total Due</th><th data-s="paid">Total Paid</th><th data-s="cur">Current Due</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div>
     <div class="pager"><span id="info"></span><span><button type="button" class="btn" id="prev">Previous</button><span id="pg"></span><button type="button" class="btn" id="next">Next</button></span></div></div>
   </section>
+  <section class="panel" data-view="rpt">
+    <div class="ph"><i class="fas fa-file-pdf"></i>Report</div>
+    <div class="pb grid">
+      <div class="g full"><div class="rsum" id="rsum"></div></div>
+      <div class="g full"><label>Customer Report (PDF)</label><small style="color:var(--muted)">All customers with their total due, total paid and current due. The PDF has a QR code that opens an online copy of the report.</small>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="pdf"><i class="fas fa-file-pdf"></i> Download PDF Report</button></div></div>
+    </div>
+  </section>
   <section class="panel" data-view="bak">
     <div class="ph"><i class="fas fa-database"></i>Backup / Restore</div>
     <div class="pb grid">
       <div class="g full"><label>Download Backup (customers only)</label><small style="color:var(--muted)">Creates a one-time JSON file from the cloud data. Invoice data is not included.</small>
-        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="dl"><i id="dli" class="fas fa-download"></i> <span id="dlt">Download Backup</span></button><button type="button" class="btn" id="pdf"><i class="fas fa-file-pdf"></i> Download PDF Report</button><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1yYuczLULObc0TrnQ3XlInfD8MH08POfs?usp=drive_link"><i class="fab fa-google-drive"></i> Open Drive Backup</a></div></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="dl"><i id="dli" class="fas fa-download"></i> <span id="dlt">Download Backup</span></button><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1yYuczLULObc0TrnQ3XlInfD8MH08POfs?usp=drive_link"><i class="fab fa-google-drive"></i> Open Drive Backup</a></div></div>
       <div class="g full"><label for="file">Restore from Backup</label><input id="file" type="file" accept=".json,application/json"><div id="preview" style="font-size:13px"></div></div>
     </div>
   </section>
@@ -232,7 +252,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   var KEY='rgce_lang',lang='en';
   try{lang=localStorage.getItem(KEY)==='bn'?'bn':'en'}catch(e){}
   var BN={
-    'Add Customer':'কাস্টমার যোগ করুন','Customer Register':'কাস্টমার রেজিস্টার','Backup / Restore':'ব্যাকআপ / রিস্টোর',
+    'Add Customer':'কাস্টমার যোগ করুন','Report':'রিপোর্ট','Customer Report (PDF)':'কাস্টমার রিপোর্ট (PDF)','Customers':'কাস্টমার','Outstanding':'মোট বকেয়া','All customers with their total due, total paid and current due. The PDF has a QR code that opens an online copy of the report.':'সব কাস্টমারের মোট বাকি, মোট পরিশোধ ও বর্তমান বাকি। PDF-এ একটি QR কোড থাকে, যা রিপোর্টের অনলাইন কপি খোলে।','Customer Register':'কাস্টমার রেজিস্টার','Backup / Restore':'ব্যাকআপ / রিস্টোর',
     'Install App':'অ্যাপ ইনস্টল করুন','Sign out':'সাইন আউট','This is not the main site.':'এটি মূল সাইট নয়।',
     'It is a sub site only for adding and editing customers on the server via Android.':'এটি শুধু অ্যান্ড্রয়েড থেকে সার্ভারে কাস্টমার যোগ ও এডিট করার সাব সাইট।',
     'Loading…':'লোড হচ্ছে…','Sign in':'সাইন ইন','Email':'ইমেইল','Password':'পাসওয়ার্ড',
@@ -298,7 +318,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   function tr(str){
     if(lang!=='bn'||typeof str!=='string')return str;
     var t=str.trim();if(!t)return str;
-    var arrow='',m=t.match(/^(.*?)( [▲▼])$/);if(m){t=m[1];arrow=m[2]}
+    var m=t.match(/^(.*?)( [▲▼])$/);if(m)t=m[1];
     var r=BN[t];
     if(r===undefined){for(var i=0;i<BNP.length;i++){if(BNP[i][0].test(t)){r=t.replace(BNP[i][0],BNP[i][1]);break}}}
     if(r===undefined){var u=t,ch=false;for(var j=0;j<SUB.length;j++){if(u.indexOf(SUB[j][0])>-1){u=u.split(SUB[j][0]).join(SUB[j][1]);ch=true}}if(ch)r=u}
@@ -347,12 +367,12 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
         })}finally{busy=false}
       }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR});
     }
+    var flip=function(){try{localStorage.setItem(KEY,lang==='bn'?'en':'bn')}catch(e){}location.reload()};
+    var lbl=lang==='bn'?'English':'বাংলা',tip=lang==='bn'?'Switch to English':'বাংলায় দেখুন';
     var b=document.getElementById('langBtn');
-    if(b){
-      b.textContent=lang==='bn'?'English':'বাংলা';
-      b.setAttribute('aria-label',lang==='bn'?'Switch to English':'বাংলায় দেখুন');
-      b.onclick=function(){try{localStorage.setItem(KEY,lang==='bn'?'en':'bn')}catch(e){}location.reload()};
-    }
+    if(b){b.textContent=lbl;b.setAttribute('aria-label',tip);b.onclick=flip}
+    var n=document.getElementById('langNav'),nt=document.getElementById('langNavTx');
+    if(n){if(nt)nt.textContent=lbl;n.title=lbl;n.setAttribute('aria-label',tip);n.onclick=flip}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
@@ -838,8 +858,14 @@ function render(){
   if(!loaded&&!rows.length){const tr=document.createElement('tr'),td=tr.insertCell();td.id='ld';td.colSpan=9;td.style.cssText='text-align:center;padding:14px;font-weight:600';rows.push(tr)}
   $('list').replaceChildren(...rows);if(!loaded)ui();
   $('info').textContent=`Showing ${hit.length?start+1:0} to ${start+shown.length} of ${hit.length} customers`;
+  rptSum();
   $('pg').textContent=page+' / '+pages;$('prev').disabled=page<=1;$('next').disabled=page>=pages;
   [...$('head').cells].forEach(h=>{if(h.dataset.s)h.textContent=h.textContent.replace(/ [▲▼]$/,'')+(h.dataset.s===sortBy?(dir>0?' ▲':' ▼'):'')});
+}
+function rptSum(){
+  const el=$('rsum');if(!el)return;
+  const rs=view().map(row);let d=0,p=0,c=0;rs.forEach(r=>{d+=r.due;p+=r.paid;c+=r.cur});
+  el.replaceChildren(...[['Customers',rs.length],['Total Due',money(d)],['Total Paid',money(p)],['Outstanding',money(c)]].map(x=>{const b=document.createElement('div'),n=document.createElement('b'),l=document.createElement('small');n.textContent=x[1];l.textContent=x[0];b.append(n,l);return b}));
 }
 $('prev').onclick=()=>{page--;render()};
 $('next').onclick=()=>{page++;render()};
@@ -1003,7 +1029,7 @@ function lockUi(off,msg){
 function applyAccess(d){
   d=d||{};const f=d.f||{},off=Object.keys(f).filter(k=>f[k]===false);
   document.documentElement.dataset.no=off.join(' ');
-  const allOff=['add','reg','bak'].every(k=>off.includes(k));
+  const allOff=['add','reg','rpt','bak'].every(k=>off.includes(k));
   lockUi(!!(d.master&&d.master.off)||allOff,(d.master&&d.master.off&&d.master.msg)||'');
   try{const v=$('app').dataset.v;if(v&&!can(v))show(v)}catch(e){}
 }
@@ -1036,10 +1062,10 @@ const wide=matchMedia('(min-width:900px)');
 document.body.classList.toggle('side-open',wide.matches);
 $('burger').onclick=()=>document.body.classList.toggle('side-open');
 /* each menu item has its own address; 404.html (a copy of this file) makes refresh work on GitHub Pages */
-const PAGES={add:['add','Add Customer'],reg:['register','Customer Register'],bak:['backup','Backup / Restore']};
-const BASE=location.pathname.replace(/\/(add|register|backup|reset|index\.html|404\.html)?\/?$/,'/');
+const PAGES={add:['add','Add Customer'],reg:['register','Customer Register'],rpt:['report','Report'],bak:['backup','Backup / Restore']};
+const BASE=location.pathname.replace(/\/(add|register|report|backup|reset|index\.html|404\.html)?\/?$/,'/');
 function show(v){
-  if(!can(v)){const n=['add','reg','bak'].find(can);if(n){v=n;history.replaceState(null,'',BASE+PAGES[n][0])}}
+  if(!can(v)){const n=['add','reg','rpt','bak'].find(can);if(n){v=n;history.replaceState(null,'',BASE+PAGES[n][0])}}
   $('app').dataset.v=v;
   document.title=PAGES[v][1]+' | RGCE';
   document.querySelectorAll('[data-go]').forEach(x=>x.toggleAttribute('aria-current',x.dataset.go===v));
