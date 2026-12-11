@@ -17,27 +17,6 @@ html[data-theme=dark]{--danger-bg:#2e1c1d;--success:#5cb87a;--link:#7cb8e8;--war
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
 img{-webkit-user-drag:none}
-#printArea{display:none}
-@media print{
-@page{size:A4 landscape;margin:12mm}
-html,body{background:#fff!important}
-body>*:not(#printArea){display:none!important}
-#printArea{display:block;color:#000;font:11px/1.35 Arial,Helvetica,sans-serif}
-.rp-head{border-bottom:2px solid #1f4e79;padding-bottom:6px;margin-bottom:10px}
-.rp-title{font-size:18px;font-weight:700;color:#1f4e79}
-.rp-sub{font-size:13px;font-weight:700;margin-top:2px}
-.rp-date{font-size:10px;color:#555;margin-top:2px}
-.rp-note{margin-top:14px;font-size:10px;color:#555;text-align:center}
-.rp-sum{display:flex;gap:10px;margin-bottom:10px}
-.rp-sum div{flex:1;border:1px solid #bbb;padding:6px 8px}
-.rp-sum span{display:block;font-size:10px;color:#555}.rp-sum b{font-size:14px}
-.rp-tbl{width:100%;border-collapse:collapse}
-.rp-tbl th,.rp-tbl td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
-.rp-tbl th{text-align:center!important;background:#e8eef5;font-size:10.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.rp-tbl .n{text-align:right;white-space:nowrap}
-.rp-tbl thead{display:table-header-group}.rp-tbl tfoot{display:table-row-group}.rp-tbl tr{break-inside:avoid}
-.rp-tbl tfoot td{font-weight:700;background:#f3f3f3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
 body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Hind Siliguri","Noto Sans Bengali",sans-serif}
 .top{background:var(--panel);border-bottom:3px solid var(--primary);padding:10px 14px}
 .top div{max-width:960px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -257,8 +236,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
 <dialog id="dlg" tabindex="-1" autofocus aria-labelledby="title"></dialog>
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct">Delete Customer</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no">Cancel</button><button type="button" class="btn dng" data-v="yes">Delete Customer</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
-<div id="printArea" aria-hidden="true"></div>
-<footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span><br><small id="appVer">v2026.12.11-20</small></footer>
+<footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span><br><small id="appVer">v2026.12.11-21</small></footer>
 </main>
 <script>
 /* ---- English / Bangla switch (saved on this phone; the page reloads once when you change it) ---- */
@@ -345,16 +323,14 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   window.confirm=function(x){return _c.call(window,tr(String(x)))};
   var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,NOSCRIPT:1,SVG:1},ATTR=['placeholder','title','aria-label'];
   var T0=new WeakMap(),A0=new WeakMap(),obs=null;
-  function inPrint(n){for(var p=n;p&&p.nodeType===1;p=p.parentNode){if(p.id==='printArea')return true}return false}
   function skipNode(n){
     for(var p=n.nodeType===3?n.parentNode:n;p&&p.nodeType===1;p=p.parentNode){
-      if(SKIP[p.nodeName.toUpperCase()]||p.id==='printArea')return true;
+      if(SKIP[p.nodeName.toUpperCase()])return true;
       if(p.nodeName==='OPTION'&&!p.hasAttribute('value'))return true;   /* option text is also its value */
     }
     return false;
   }
   function doEl(el){
-    if(inPrint(el))return;
     for(var i=0;i<ATTR.length;i++){
       var k=ATTR[i],v=el.getAttribute(k);if(!v)continue;
       var o=A0.get(el);if(o&&o[k]!==undefined&&tr(o[k])===v)continue;   /* already translated by us */
@@ -1157,32 +1133,6 @@ $('dl').onclick=()=>{
   toast(queue().length?'Backup downloaded. Entries still waiting to upload are not in it.':'Backup downloaded.');
 };
 /* PDF report: the register is laid out in a hidden print area, then the browser's "Save as PDF" makes the file (same way as the main app) */
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-/* old print-window report: only used when a name has characters the direct PDF cannot write */
-const printReport=()=>{
-  if(!loaded)return toast('Customer data is not loaded yet.');
-  const rows=view().map(row);
-  if(!rows.length)return toast('No customers to report.');
-  dlLog('pdf-print',{rows:rows.length});
-  const d=new Date();
-  const head=el('div','rp-head'),box=el('div','rp-sum'),t=el('table','rp-tbl');
-  head.append(el('div','rp-title','Roza Gift Corner & Electric'),el('div','rp-sub','Customer Report'),
-    el('div','rp-date','Generated: '+d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})));
-  [['Customers',rows.length]]
-    .forEach(([k,v])=>{const b=el('div');b.append(el('span','',k),el('b','',v));box.append(b)});
-  const hr=t.createTHead().insertRow();
-  ['SL','Customer Name','Phone','Address','Source','Status','Total Due','Paid Amount','Current Due'].forEach((x,i)=>hr.append(el('th',i>5?'n':'',x)));
-  const tb=t.createTBody();
-  rows.forEach(r=>{const tr=tb.insertRow();
-    [r.sl,r.name+(r.c.wait?' (waiting to upload)':''),r.c.phone||'',r.address,r.source,r.status,money(r.due),money(r.paid),money(r.cur)]
-      .forEach((v,i)=>{const c=tr.insertCell();c.textContent=v;if(i>5)c.className='n'})});
-  const pa=$('printArea'),old=document.title;
-  pa.replaceChildren(head,box,t,el('div','rp-note','Amount-related summary is not available on this sub site.'));
-  document.title='RGCE_Customer_Report_'+d.toISOString().slice(0,10);
-  addEventListener('afterprint',()=>{document.title=old;pa.replaceChildren()},{once:true});
-  setTimeout(()=>{try{window.print()}catch(e){toast('Print failed.','error')}},150);
-};
-
 /* ---- PDF report: one tap = file saved, same design as the main app's Customer Report ---- */
 const RP_BASE='https://farhanshiyam.github.io/sites/',RP_ALPHA='abcdefghijkmnpqrstuvwxyz23456789';
 const SHOP={name:'Roza Gift Corner & Electric',phone:'+8801715986646',address:'Moshjid Market, Naohata Mor, Mohadevpur, Naogaon'};
@@ -1275,10 +1225,10 @@ $('pdf').onclick=async()=>{
   const list=view().map(row);
   if(!list.length)return toast('No customers to report.');
   const R=window.rgceReportPdf;
-  if(!R||!window.RPF)return printReport();
+  if(!R||!window.RPF)return toast('PDF could not be created: report files are missing.','error');
   const rows=list.map((r,i)=>[String(i+1),r.name+(r.c.wait?' (waiting to upload)':''),r.address,r.source,rpFm(r.due)+(r.status==='Hidden Due'?' (Hidden)':''),rpFm(r.paid),rpFm(r.cur),r.status]);
   const needBn=!R.supported(rows.map(r=>r.join(' ')).join(' '));
-  if(needBn&&!R.canBn)return printReport();   /* only if this browser cannot draw Bangla itself */
+  if(needBn&&!R.canBn)return toast('This browser cannot draw Bangla in the PDF.','error');
   if(rpBusy)return;rpBusy=true;
   const b=$('pdf'),old=b.textContent;b.disabled=true;b.textContent='Preparing PDF\u2026';
   try{
