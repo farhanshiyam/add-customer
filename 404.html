@@ -8,9 +8,11 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
 :root{--bg:#f4f5f7;--panel:#fff;--alt:#f6f8fa;--border:#d0d7de;--strong:#9ca3af;--text:#1f2328;--muted:#57606a;--primary:#1f4e79;--danger:#cf222e;--input:#fff;--focus:#0969da;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#14181f;--panel:#1a1e26;--alt:#20252d;--border:#2b3038;--strong:#434a54;--text:#e6edf3;--muted:#9ca7b3;--primary:#4a90c4;--danger:#e57373;--input:#14181f;--focus:#7cb8e8;color-scheme:dark}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14181f;--panel:#1a1e26;--alt:#20252d;--border:#2b3038;--strong:#434a54;--text:#e6edf3;--muted:#9ca7b3;--primary:#4a90c4;--danger:#e57373;--input:#14181f;--focus:#7cb8e8;color-scheme:dark}}
+html[data-theme=dark]{--bg:#14181f;--panel:#1a1e26;--alt:#20252d;--border:#2b3038;--strong:#434a54;--text:#e6edf3;--muted:#9ca7b3;--primary:#4a90c4;--danger:#e57373;--input:#14181f;--focus:#7cb8e8;color-scheme:dark}
 :root{--gold:#d4a72c;--danger-bg:#ffebe9;--success:#1a7f37;--link:#0969da;--warning:#bf8700;--gc-blue:#3b6fe0;--gc-red:#e11d48;--gc-on:#fff;--sm-ease:cubic-bezier(.2,.8,.2,1)}
-@media(prefers-color-scheme:dark){:root{--danger-bg:#2e1c1d;--success:#5cb87a;--link:#7cb8e8;--warning:#d4a843;--gc-blue:#5b8cff;--gc-red:#fb7185;--gc-on:#08111f}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--danger-bg:#2e1c1d;--success:#5cb87a;--link:#7cb8e8;--warning:#d4a843;--gc-blue:#5b8cff;--gc-red:#fb7185;--gc-on:#08111f}}
+html[data-theme=dark]{--danger-bg:#2e1c1d;--success:#5cb87a;--link:#7cb8e8;--warning:#d4a843;--gc-blue:#5b8cff;--gc-red:#fb7185;--gc-on:#08111f}
 *{margin:0;padding:0;box-sizing:border-box}[hidden]{display:none!important}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
@@ -81,7 +83,13 @@ td:first-child{text-align:center}td:nth-child(2),td:nth-child(3){min-width:120px
 th:nth-child(4),td:nth-child(4),th:nth-child(n+6),td:nth-child(n+6){text-align:center;white-space:nowrap}
 .pager{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}
 .pager span:last-child{display:flex;gap:8px;align-items:center}
-@media(prefers-color-scheme:dark){table,td{background:#1e1e1e;color:#e8e8e8}th{background:#2b2b2b;color:#e8e8e8}}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) table,html:not([data-theme=light]) td{background:#1e1e1e;color:#e8e8e8}html:not([data-theme=light]) th{background:#2b2b2b;color:#e8e8e8}}
+html[data-theme=dark] table,html[data-theme=dark] td{background:#1e1e1e;color:#e8e8e8}html[data-theme=dark] th{background:#2b2b2b;color:#e8e8e8}
+.tchip{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-size:15px;font-weight:500;cursor:pointer;-webkit-user-select:none;user-select:none}
+.tchip input{position:absolute;opacity:0;width:0;height:0}
+.tchip .bx{width:20px;height:20px;border-radius:4px;border:2px solid var(--strong);display:inline-flex;align-items:center;justify-content:center;color:transparent;font-size:12px;transition:background .15s,border-color .15s}
+.tchip input:checked+.bx{background:#e0a82e;border-color:#e0a82e;color:#1a1e26}
+.tchip input:focus-visible+.bx{outline:2px solid var(--focus);outline-offset:2px}
 dialog{margin:auto;padding:0;border:0;background:transparent;color:var(--text);width:min(520px,94vw);max-height:92vh}
 dialog::backdrop{background:transparent}
 #cdlg{width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 32px);overflow:hidden;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.16)}
@@ -126,9 +134,10 @@ body.has-side{padding-left:64px}body.has-side .side{display:flex}body.has-side .
 .side-open .who{display:block;padding:6px 12px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 @media(min-width:900px){body.has-side.side-open{padding-left:250px}.side-open .side{box-shadow:none}}
 html:not(.can-install) #install{display:none}
+.side #install{margin-top:auto}
 body.has-side #langBtn{display:none}
 #app>[data-view]{display:none}
-#app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=rpt]>[data-view=rpt],#app[data-v=bak]>[data-view=bak]{display:block}
+#app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=rpt]>[data-view=rpt],#app[data-v=bak]>[data-view=bak],#app[data-v=theme]>[data-view=theme]{display:block}
 textarea[readonly]{background:var(--alt);color:var(--muted)}
 #eye{position:absolute;right:2px;top:2px;bottom:2px;width:40px;border:0;background:none;color:var(--muted);cursor:pointer}
 td .acts{display:flex;gap:2px;white-space:nowrap}
@@ -143,16 +152,17 @@ td .sb:focus-visible{outline:2px solid var(--c1);outline-offset:-4px;border-radi
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 /* feature access set in the admin app: html[data-no] lists the turned-off features */
-html[data-no~="add"] [data-go="add"],html[data-no~="reg"] [data-go="reg"],html[data-no~="bak"] [data-go="bak"],html[data-no~="rpt"] [data-go="rpt"],
+html[data-no~="theme"] [data-go="theme"],html[data-no~="add"] [data-go="add"],html[data-no~="reg"] [data-go="reg"],html[data-no~="bak"] [data-go="bak"],html[data-no~="rpt"] [data-go="rpt"],
 html[data-no~="edit"] .acts button[title="Edit"],html[data-no~="del"] .acts button[title="Delete"],
 html[data-no~="dl"] #dl,html[data-no~="pdf"] #pdf,html[data-no~="drive"] a[href*="drive.google.com"],
 html[data-no~="restore"] label[for="file"],html[data-no~="restore"] #file,html[data-no~="restore"] #preview,
-html[data-no~="save"] #saveBtn,html[data-no~="install"] #install,html[data-no~="out"] #out{display:none!important}
+html[data-no~="save"] #saveBtn,html[data-no~="install"] #install{display:none!important}
 html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
 </style>
 <script>
 (function(){
-  var base=location.pathname.replace(/\/(add|register|report|backup|reset|index\.html|404\.html)?\/?$/,'/');
+  try{var th=localStorage.getItem('rgce_theme');if(th==='dark'||th==='light')document.documentElement.dataset.theme=th}catch(e){}
+  var base=location.pathname.replace(/\/(add|register|report|backup|reset|theme|index\.html|404\.html)?\/?$/,'/');
   [['manifest','manifest.json'],['icon','icon-192.png'],['apple-touch-icon','icon-192.png']].forEach(function(x){
     var l=document.createElement('link');l.rel=x[0];l.href=base+x[1];document.head.appendChild(l);
   });
@@ -178,9 +188,8 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   <button type="button" class="nav" data-go="reg" title="Customer Register"><i class="fas fa-users"></i><span>Customer Register</span></button>
   <button type="button" class="nav" data-go="bak" title="Backup / Restore"><i class="fas fa-database"></i><span>Backup / Restore</span></button>
   <button type="button" class="nav" data-go="rpt" title="Report"><i class="fas fa-file-pdf"></i><span>Report</span></button>
-  <button type="button" class="nav end" id="langNav" title="বাংলা"><i class="fas fa-language"></i><span id="langNavTx">বাংলা</span></button>
+  <button type="button" class="nav" data-go="theme" title="Theme"><i class="fas fa-palette"></i><span>Theme</span></button>
   <button type="button" class="nav" id="install" title="Install App"><i class="fas fa-download"></i><span>Install App</span></button>
-  <button type="button" class="nav" id="out" title="Sign out"><i class="fas fa-right-from-bracket"></i><span>Sign out</span></button>
 </aside>
 <main>
 <div class="note"><i class="fas fa-circle-info"></i> <b>This is not the main site.</b> It is a sub site only for adding and editing customers on the server via Android.</div>
@@ -228,6 +237,13 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
         <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="pdf"><i class="fas fa-file-pdf"></i> Download PDF Report</button></div></div>
     </div>
   </section>
+  <section class="panel" data-view="theme">
+    <div class="ph"><i class="fas fa-palette"></i>Theme</div>
+    <div class="pb grid">
+      <div class="g full"><label>Appearance</label><small style="color:var(--muted)">Saved on this phone. Without a choice, the page follows the phone setting.</small>
+        <div><label class="tchip" for="darkChk"><input type="checkbox" id="darkChk"><span class="bx"><i class="fas fa-check"></i></span><span>Dark</span></label></div></div>
+    </div>
+  </section>
   <section class="panel" data-view="bak">
     <div class="ph"><i class="fas fa-database"></i>Backup / Restore</div>
     <div class="pb grid">
@@ -241,7 +257,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct">Delete Customer</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no">Cancel</button><button type="button" class="btn dng" data-v="yes">Delete Customer</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <div id="printArea" aria-hidden="true"></div>
-<footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span></footer>
+<footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span><br><small id="appVer">v2026.12.11-15</small></footer>
 </main>
 <script>
 /* ---- English / Bangla switch (saved on this phone; the page reloads once when you change it) ---- */
@@ -250,7 +266,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   try{lang=localStorage.getItem(KEY)==='bn'?'bn':'en'}catch(e){}
   var BN={
     'Add Customer':'কাস্টমার যোগ করুন','Bangla is not allowed here. Please type in English.':'এখানে বাংলা লেখা যাবে না। ইংরেজিতে লিখুন।','Report':'রিপোর্ট','Customer Report (PDF)':'কাস্টমার রিপোর্ট (PDF)','All customers with their total due, paid amount and current due. The PDF has a QR code that opens an online copy of the report. Amount-related summary is not available on this sub site.':'সব কাস্টমারের মোট বাকি, পরিশোধিত পরিমাণ ও বর্তমান বাকি। PDF-এ একটি QR কোড থাকে, যা রিপোর্টের অনলাইন কপি খোলে। এই সাব সাইটে অর্থ সংক্রান্ত সারাংশ পাওয়া যায় না।','Customer Register':'কাস্টমার রেজিস্টার','Backup / Restore':'ব্যাকআপ / রিস্টোর',
-    'Install App':'অ্যাপ ইনস্টল করুন','Sign out':'সাইন আউট','This is not the main site.':'এটি মূল সাইট নয়।',
+    'Install App':'অ্যাপ ইনস্টল করুন','Sign out':'সাইন আউট','Theme':'থিম','Dark':'ডার্ক','Appearance':'চেহারা','Saved on this phone. Without a choice, the page follows the phone setting.':'এই ফোনে সংরক্ষিত থাকবে। কিছু বেছে না নিলে ফোনের সেটিং অনুযায়ী চলবে।','This is not the main site.':'এটি মূল সাইট নয়।',
     'It is a sub site only for adding and editing customers on the server via Android.':'এটি শুধু অ্যান্ড্রয়েড থেকে সার্ভারে কাস্টমার যোগ ও এডিট করার সাব সাইট।',
     'Loading…':'লোড হচ্ছে…','Sign in':'সাইন ইন','Email':'ইমেইল','Password':'পাসওয়ার্ড',
     'Set or forgot password':'পাসওয়ার্ড সেট করুন বা ভুলে গেছি','Back to sign in':'সাইন ইনে ফিরুন','Send reset link':'রিসেট লিংক পাঠান',
@@ -1009,7 +1025,6 @@ $('forgot').onsubmit=e=>{
     .catch(x=>say('Could not send: '+x.code,true))
     .finally(()=>$('send').disabled=false);
 };
-$('out').onclick=()=>can('out')?signOut(auth):denied();
 addEventListener('online',flush);
 /* same register design switch as the main app (set in the admin app) */
 onSnapshot(doc(db,'site_public','ui-style'),x=>{document.documentElement.dataset.regStyle=(x.data()&&x.data().registerStyle)||'word'},()=>{});
@@ -1084,10 +1099,10 @@ const wide=matchMedia('(min-width:900px)');
 document.body.classList.toggle('side-open',wide.matches);
 $('burger').onclick=()=>document.body.classList.toggle('side-open');
 /* each menu item has its own address; 404.html (a copy of this file) makes refresh work on GitHub Pages */
-const PAGES={add:['add','Add Customer'],reg:['register','Customer Register'],rpt:['report','Report'],bak:['backup','Backup / Restore']};
-const BASE=location.pathname.replace(/\/(add|register|report|backup|reset|index\.html|404\.html)?\/?$/,'/');
+const PAGES={add:['add','Add Customer'],reg:['register','Customer Register'],rpt:['report','Report'],bak:['backup','Backup / Restore'],theme:['theme','Theme']};
+const BASE=location.pathname.replace(/\/(add|register|report|backup|reset|theme|index\.html|404\.html)?\/?$/,'/');
 function show(v){
-  if(!can(v)){const n=['add','reg','rpt','bak'].find(can);if(n){v=n;history.replaceState(null,'',BASE+PAGES[n][0])}}
+  if(!can(v)){const n=['add','reg','rpt','bak','theme'].find(can);if(n){v=n;history.replaceState(null,'',BASE+PAGES[n][0])}}
   $('app').dataset.v=v;
   document.title=PAGES[v][1]+' | RGCE';
   document.querySelectorAll('[data-go]').forEach(x=>x.toggleAttribute('aria-current',x.dataset.go===v));
@@ -1105,6 +1120,14 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
 });
 addEventListener('popstate',()=>{if(editId!==null)reset();fromAddress();authView()});
 fromAddress();
+/* theme page: Dark checkbox, saved on this phone */
+(function(){
+  const c=$('darkChk'),mq=matchMedia('(prefers-color-scheme:dark)'),de=document.documentElement;
+  const isDark=()=>de.dataset.theme?de.dataset.theme==='dark':mq.matches;
+  c.checked=isDark();
+  c.onchange=()=>{const t=c.checked?'dark':'light';de.dataset.theme=t;try{localStorage.setItem('rgce_theme',t)}catch(e){}};
+  mq.addEventListener&&mq.addEventListener('change',()=>{if(!de.dataset.theme)c.checked=mq.matches});
+})();
 
 /* same file format and name as the main app: a plain JSON list of customers */
 function download(data,name){
