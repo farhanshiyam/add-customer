@@ -134,7 +134,6 @@ body.has-side{padding-left:64px}body.has-side .side{display:flex}body.has-side .
 .side-open .who{display:block;padding:6px 12px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 @media(min-width:900px){body.has-side.side-open{padding-left:250px}.side-open .side{box-shadow:none}}
 html:not(.can-install) #install{display:none}
-.side #install{margin-top:auto}
 body.has-side #langBtn{display:none}
 #app>[data-view]{display:none}
 #app[data-v=add]>[data-view=add],#app[data-v=reg]>[data-view=reg],#app[data-v=rpt]>[data-view=rpt],#app[data-v=bak]>[data-view=bak],#app[data-v=theme]>[data-view=theme]{display:block}
@@ -152,11 +151,11 @@ td .sb:focus-visible{outline:2px solid var(--c1);outline-offset:-4px;border-radi
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 /* feature access set in the admin app: html[data-no] lists the turned-off features */
-html[data-no~="theme"] [data-go="theme"],html[data-no~="add"] [data-go="add"],html[data-no~="reg"] [data-go="reg"],html[data-no~="bak"] [data-go="bak"],html[data-no~="rpt"] [data-go="rpt"],
+html[data-no~="add"] [data-go="add"],html[data-no~="reg"] [data-go="reg"],html[data-no~="bak"] [data-go="bak"],html[data-no~="rpt"] [data-go="rpt"],
 html[data-no~="edit"] .acts button[title="Edit"],html[data-no~="del"] .acts button[title="Delete"],
 html[data-no~="dl"] #dl,html[data-no~="pdf"] #pdf,html[data-no~="drive"] a[href*="drive.google.com"],
 html[data-no~="restore"] label[for="file"],html[data-no~="restore"] #file,html[data-no~="restore"] #preview,
-html[data-no~="save"] #saveBtn,html[data-no~="install"] #install{display:none!important}
+html[data-no~="save"] #saveBtn,html[data-no~="install"] #install,html[data-no~="out"] #out{display:none!important}
 html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
 </style>
 <script>
@@ -166,11 +165,11 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   [['manifest','manifest.json'],['icon','icon-192.png'],['apple-touch-icon','icon-192.png']].forEach(function(x){
     var l=document.createElement('link');l.rel=x[0];l.href=base+x[1];document.head.appendChild(l);
   });
-  /* Hind Siliguri (Bangla) - font files sit in the same folder as this page */
+  /* Hind Siliguri (Bangla) + Baloo Da 2 (Bangla digits only) - font files sit in the same folder as this page */
   var fs=document.createElement('style');
   fs.textContent=[['Regular',400],['Medium',500],['SemiBold',600],['Bold',700]].map(function(w){
     return '@font-face{font-family:"Hind Siliguri";font-style:normal;font-weight:'+w[1]+';font-display:swap;src:url("'+base+'HindSiliguri-'+w[0]+'.woff2") format("woff2")}';
-  }).join('')+'html[lang="bn"] body{font-family:"Hind Siliguri",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif}';
+  }).join('')+'@font-face{font-family:"Baloo Da 2";font-style:normal;font-weight:400 800;font-display:swap;src:url("'+base+'BalooDa2-Digits.woff2") format("woff2");unicode-range:U+09E6-09EF}'+'html[lang="bn"] body{font-family:"Baloo Da 2","Hind Siliguri",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif}';
   document.head.appendChild(fs);
   if('serviceWorker' in navigator)navigator.serviceWorker.register(base+'sw.js').catch(function(){});
   addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.installEvent=e;document.documentElement.classList.add('can-install')});
@@ -189,7 +188,9 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   <button type="button" class="nav" data-go="bak" title="Backup / Restore"><i class="fas fa-database"></i><span>Backup / Restore</span></button>
   <button type="button" class="nav" data-go="rpt" title="Report"><i class="fas fa-file-pdf"></i><span>Report</span></button>
   <button type="button" class="nav" data-go="theme" title="Theme"><i class="fas fa-palette"></i><span>Theme</span></button>
+  <button type="button" class="nav end" id="langNav" title="বাংলা"><i class="fas fa-language"></i><span id="langNavTx">বাংলা</span></button>
   <button type="button" class="nav" id="install" title="Install App"><i class="fas fa-download"></i><span>Install App</span></button>
+  <button type="button" class="nav" id="out" title="Sign out"><i class="fas fa-right-from-bracket"></i><span>Sign out</span></button>
 </aside>
 <main>
 <div class="note"><i class="fas fa-circle-info"></i> <b>This is not the main site.</b> It is a sub site only for adding and editing customers on the server via Android.</div>
@@ -257,7 +258,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct">Delete Customer</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no">Cancel</button><button type="button" class="btn dng" data-v="yes">Delete Customer</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <div id="printArea" aria-hidden="true"></div>
-<footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span><br><small id="appVer">v2026.12.11-15</small></footer>
+<footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span><br><small id="appVer">v2026.12.11-20</small></footer>
 </main>
 <script>
 /* ---- English / Bangla switch (saved on this phone; the page reloads once when you change it) ---- */
@@ -265,7 +266,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   var KEY='rgce_lang',lang='en';
   try{lang=localStorage.getItem(KEY)==='bn'?'bn':'en'}catch(e){}
   var BN={
-    'Add Customer':'কাস্টমার যোগ করুন','Bangla is not allowed here. Please type in English.':'এখানে বাংলা লেখা যাবে না। ইংরেজিতে লিখুন।','Report':'রিপোর্ট','Customer Report (PDF)':'কাস্টমার রিপোর্ট (PDF)','All customers with their total due, paid amount and current due. The PDF has a QR code that opens an online copy of the report. Amount-related summary is not available on this sub site.':'সব কাস্টমারের মোট বাকি, পরিশোধিত পরিমাণ ও বর্তমান বাকি। PDF-এ একটি QR কোড থাকে, যা রিপোর্টের অনলাইন কপি খোলে। এই সাব সাইটে অর্থ সংক্রান্ত সারাংশ পাওয়া যায় না।','Customer Register':'কাস্টমার রেজিস্টার','Backup / Restore':'ব্যাকআপ / রিস্টোর',
+    'Add Customer':'কাস্টমার যোগ করুন','Report':'রিপোর্ট','Customer Report (PDF)':'কাস্টমার রিপোর্ট (PDF)','All customers with their total due, paid amount and current due. The PDF has a QR code that opens an online copy of the report. Amount-related summary is not available on this sub site.':'সব কাস্টমারের মোট বাকি, পরিশোধিত পরিমাণ ও বর্তমান বাকি। PDF-এ একটি QR কোড থাকে, যা রিপোর্টের অনলাইন কপি খোলে। এই সাব সাইটে অর্থ সংক্রান্ত সারাংশ পাওয়া যায় না।','Customer Register':'কাস্টমার রেজিস্টার','Backup / Restore':'ব্যাকআপ / রিস্টোর',
     'Install App':'অ্যাপ ইনস্টল করুন','Sign out':'সাইন আউট','Theme':'থিম','Dark':'ডার্ক','Appearance':'চেহারা','Saved on this phone. Without a choice, the page follows the phone setting.':'এই ফোনে সংরক্ষিত থাকবে। কিছু বেছে না নিলে ফোনের সেটিং অনুযায়ী চলবে।','This is not the main site.':'এটি মূল সাইট নয়।',
     'It is a sub site only for adding and editing customers on the server via Android.':'এটি শুধু অ্যান্ড্রয়েড থেকে সার্ভারে কাস্টমার যোগ ও এডিট করার সাব সাইট।',
     'Loading…':'লোড হচ্ছে…','Sign in':'সাইন ইন','Email':'ইমেইল','Password':'পাসওয়ার্ড',
@@ -481,8 +482,13 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
     try { var body = new Response(u8).body.pipeThrough(new CompressionStream('deflate')); return new Uint8Array(await new Response(body).arrayBuffer()); } catch (e) { return null; }
   }
 
-  function Face(d) { this.w = d.w; }
-  Face.prototype.width = function (str, size, ls) { var t = 0; for (var i = 0; i < str.length; i++) { var c = winCode(str[i]); t += (c >= 32 ? (this.w[c - 32] || 0) : 0) * size / 1000 + (ls || 0); } return t; };
+  /* Bangla (or any character the embedded Latin font lacks): the browser shapes the text on a canvas (Hind Siliguri / Baloo Da 2) and the PDF gets it as a transparent image */
+  var CANVAS = typeof document !== 'undefined' && !!document.createElement, BS = 4, cvCtx = null;
+  function bnFont(wt, px) { return wt + ' ' + px + 'px "Baloo Da 2","Hind Siliguri","Noto Sans Bengali",sans-serif'; }
+  function bnCtx() { if (!cvCtx) cvCtx = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); return cvCtx; }
+  function bnWidth(str, size, wt) { var c = bnCtx(); c.font = bnFont(wt, size * BS); return c.measureText(str).width / BS; }
+  function Face(d, wt) { this.w = d.w; this.wt = wt || 400; }
+  Face.prototype.width = function (str, size, ls) { if (CANVAS && !supported(str)) return bnWidth(str, size, this.wt) + (ls || 0) * str.length; var t = 0; for (var i = 0; i < str.length; i++) { var c = winCode(str[i]); t += (c >= 32 ? (this.w[c - 32] || 0) : 0) * size / 1000 + (ls || 0); } return t; };
 
   /* line breaking like overflow-wrap:anywhere */
   function wrap(face, str, size, maxW) {
@@ -493,8 +499,8 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
       if (face.width(t, size) <= maxW) { cur = t; return; }
       if (cur) { lines.push(cur); cur = ''; }
       if (face.width(w, size) <= maxW) { cur = w; return; }
-      var piece = '';
-      for (var i = 0; i < w.length; i++) { if (face.width(piece + w[i], size) > maxW && piece) { lines.push(piece); piece = ''; } piece += w[i]; }
+      var piece = '', gs = (typeof Intl !== 'undefined' && Intl.Segmenter) ? Array.from(new Intl.Segmenter('bn', { granularity: 'grapheme' }).segment(w), function (g) { return g.segment; }) : w.split('');
+      for (var i = 0; i < gs.length; i++) { if (face.width(piece + gs[i], size) > maxW && piece) { lines.push(piece); piece = ''; } piece += gs[i]; }
       cur = piece;
     }
     words.forEach(function (w) { if (w) put(w); });
@@ -503,7 +509,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
   }
 
   /* ---------- page canvas (CSS px in, PDF points out) ---------- */
-  function Page() { this.o = []; this.usesLogo = false; }
+  function Page() { this.o = []; this.usesLogo = false; this.imgs = []; }
   Page.prototype.X = function (x) { return (OX + x) * PT; };
   Page.prototype.Y = function (y) { return PHpt - (OY + y) * PT; };
   Page.prototype.fillRect = function (x, y, w, h) { this.o.push(f2(this.X(x)) + ' ' + f2(this.Y(y + h)) + ' ' + f2(w * PT) + ' ' + f2(h * PT) + ' re f'); };
@@ -517,6 +523,17 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
     if (!str) return; o = o || {};
     var ls = o.ls || 0, w = face.width(str, size, ls), base = top + (lh - size * (ASC + DESC)) / 2 + size * ASC + BADJ, sx = x;
     if (o.align === 'r') sx = x - w; else if (o.align === 'c') sx = x - w / 2;
+    if (CANVAS && !supported(str)) {                       /* Bangla line: draw it as an image (3 px spare above and below for tall marks) */
+      var pad = 3, wpx = Math.ceil(w) + 4, hpx = lh + 2 * pad, cv = bnCtx().canvas, cx2 = bnCtx();
+      cv.width = wpx * BS; cv.height = Math.ceil(hpx * BS);
+      cx2.font = bnFont(face.wt, size * BS); cx2.textBaseline = 'alphabetic'; cx2.fillStyle = '#000';
+      cx2.fillText(str, 2 * BS, (pad + base - top) * BS);
+      var px = cx2.getImageData(0, 0, cv.width, cv.height).data, al = new Uint8Array(cv.width * cv.height);
+      for (var q = 0; q < al.length; q++) al[q] = px[q * 4 + 3];
+      this.imgs.push({ a: al, w: cv.width, h: cv.height });
+      this.o.push('q ' + f2(wpx * PT) + ' 0 0 ' + f2(cv.height / BS * PT) + ' ' + f2(this.X(sx - 2)) + ' ' + f2(this.Y(top + lh + pad)) + ' cm /BN' + (this.imgs.length - 1) + ' Do Q');
+      return;
+    }
     var sk = o.skew || 0;
     this.o.push('BT /' + fk + ' ' + f2(size * PT) + ' Tf ' + f2(ls * PT) + ' Tc 1 0 ' + f2(sk) + ' 1 ' + f2(this.X(sx)) + ' ' + f2(this.Y(base)) + ' Tm (' + esc(str) + ') Tj ET');
   };
@@ -540,7 +557,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
 
   /* ---------- the report ---------- */
   async function build(cfg) {
-    var F = { r: new Face(cfg.fonts.r), b: new Face(cfg.fonts.b), x: new Face(cfg.fonts.x) };
+    var F = { r: new Face(cfg.fonts.r, 400), b: new Face(cfg.fonts.b, 700), x: new Face(cfg.fonts.x, 800) };
     var rows = cfg.rows, shop = cfg.shop;
     var pcts = COLS.map(function (c) { return c[1]; }), cx = [0], i;
     for (i = 0; i < pcts.length; i++) cx.push(cx[i] + CW * pcts[i] / 100);
@@ -673,12 +690,19 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
       await stream(imgN + 1, '/Type /XObject /Subtype /Image /Width ' + lg.w + ' /Height ' + lg.h + ' /ColorSpace /DeviceGray /BitsPerComponent 8', lg.alpha);
       await stream(imgN, '/Type /XObject /Subtype /Image /Width ' + lg.w + ' /Height ' + lg.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask ' + (imgN + 1) + ' 0 R', lg.rgb);
     }
+    var ib = firstPage + pages.length * 2, imgAt = [];
+    out.forEach(function (pg0, pi) { imgAt[pi] = ib; ib += pg0.imgs.length * 2; });
     for (i = 0; i < pages.length; i++) {
       var pn2 = firstPage + i * 2, pgo = out[i], content = latin1(pgo.o.join('\n') + '\n');
-      begin(pn2); w('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PWpt + ' ' + PHpt + '] /Contents ' + (pn2 + 1) + ' 0 R /Resources << /Font << /F1 5 0 R /F2 8 0 R /F3 11 0 R >>' + (cfg.logo ? ' /XObject << /Im1 ' + imgN + ' 0 R >>' : '') + ' >> >>\nendobj\n');
+      begin(pn2); w('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PWpt + ' ' + PHpt + '] /Contents ' + (pn2 + 1) + ' 0 R /Resources << /Font << /F1 5 0 R /F2 8 0 R /F3 11 0 R >>' + ((cfg.logo || pgo.imgs.length) ? ' /XObject << ' + (cfg.logo ? '/Im1 ' + imgN + ' 0 R ' : '') + pgo.imgs.map(function (m, mi) { return '/BN' + mi + ' ' + (imgAt[i] + mi * 2) + ' 0 R '; }).join('') + '>>' : '') + ' >> >>\nendobj\n');
       await stream(pn2 + 1, '', content);
+      for (var mi2 = 0; mi2 < pgo.imgs.length; mi2++) {
+        var im = pgo.imgs[mi2], on = imgAt[i] + mi2 * 2;
+        await stream(on, '/Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /SMask ' + (on + 1) + ' 0 R', new Uint8Array([0]));
+        await stream(on + 1, '/Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceGray /BitsPerComponent 8', im.a);
+      }
     }
-    var last = firstPage + pages.length * 2, infoN = last;
+    var last = ib, infoN = last;
     begin(infoN); w('<< /Title (' + esc(cfg.title) + ') /Producer (RGCE SparkDesk) /Creator (RGCE Add Customer) >>\nendobj\n');
     var xr = pos, size = infoN + 1, x = 'xref\n0 ' + size + '\n0000000000 65535 f \n';
     for (i = 1; i < size; i++) x += String(offs[i] || 0).padStart(10, '0') + ' 00000 n \n';
@@ -688,7 +712,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
     return { bytes: all, pages: total, spec: pages.map(function (p) { return p.to - p.from; }) };
   }
 
-  root.rgceReportPdf = { build: build, supported: supported, setBaseAdjust: function (v) { BADJ = v; } };
+  root.rgceReportPdf = { build: build, supported: supported, canBn: CANVAS, setBaseAdjust: function (v) { BADJ = v; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.rgceReportPdf;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1025,6 +1049,7 @@ $('forgot').onsubmit=e=>{
     .catch(x=>say('Could not send: '+x.code,true))
     .finally(()=>$('send').disabled=false);
 };
+$('out').onclick=()=>can('out')?signOut(auth):denied();
 addEventListener('online',flush);
 /* same register design switch as the main app (set in the admin app) */
 onSnapshot(doc(db,'site_public','ui-style'),x=>{document.documentElement.dataset.regStyle=(x.data()&&x.data().registerStyle)||'word'},()=>{});
@@ -1033,23 +1058,11 @@ onSnapshot(doc(db,'site_public','ui-style'),x=>{document.documentElement.dataset
    Missing or unreachable = everything stays allowed. The last copy is kept on this phone so it also works offline. */
 const AK='rgce_entry_access',AREST='https://firestore.googleapis.com/v1/projects/rgce-sparkdesk-2/databases/(default)/documents/site_public/access-add-customer?key=AIzaSyCZOUCY2_19d6g5pnuVmEi1prfc-wBeN9w';
 const can=k=>!(document.documentElement.dataset.no||'').split(' ').includes(k);
-/* the customer form accepts English only: Bangla letters are removed as they are typed or pasted (Bangla digits in the phone field become 0-9) */
+/* Bangla can be typed in the form. Only the phone field turns Bangla digits into 0-9, so the number stays searchable and the duplicate check works */
 {
-  const BN_ANY=/[\u0980-\u09FF]/,BN_ALL=/[\u0980-\u09FF]/g;let bnAt=0;
-  const dig=v=>v.replace(/[\u09E6-\u09EF]/g,d=>String(d.charCodeAt(0)-0x09E6));
-  ['name','phone','addressOther','sourceOther','note'].forEach(id=>{
-    const e=$(id);if(!e)return;
-    const clean=()=>{
-      let v=e.value;if(id==='phone')v=dig(v);
-      if(!BN_ANY.test(v)){if(v!==e.value)e.value=v;return}
-      let p=e.selectionStart;const nv=v.replace(BN_ALL,'');
-      if(p!=null)p=Math.max(0,p-(v.slice(0,p).length-v.slice(0,p).replace(BN_ALL,'').length));
-      e.value=nv;try{if(p!=null)e.setSelectionRange(p,p)}catch(x){}
-      if(Date.now()-bnAt>2500){bnAt=Date.now();toast('Bangla is not allowed here. Please type in English.','warning')}
-    };
-    e.addEventListener('input',clean);e.addEventListener('compositionend',clean);
-    e.addEventListener('beforeinput',ev=>{if(ev.data&&!ev.isComposing&&BN_ANY.test(ev.data)&&!(id==='phone'&&/^[\u09E6-\u09EF]+$/.test(ev.data)))ev.preventDefault()});
-  });
+  const ph=$('phone');
+  if(ph){const fix=()=>{const v=ph.value.replace(/[\u09E6-\u09EF]/g,d=>String(d.charCodeAt(0)-0x09E6));if(v!==ph.value)ph.value=v};
+    ph.addEventListener('input',fix);ph.addEventListener('compositionend',fix)}
 }
 const denied=()=>toast('This feature is turned off by the admin.','warning');
 function lockUi(off,msg){
@@ -1264,7 +1277,8 @@ $('pdf').onclick=async()=>{
   const R=window.rgceReportPdf;
   if(!R||!window.RPF)return printReport();
   const rows=list.map((r,i)=>[String(i+1),r.name+(r.c.wait?' (waiting to upload)':''),r.address,r.source,rpFm(r.due)+(r.status==='Hidden Due'?' (Hidden)':''),rpFm(r.paid),rpFm(r.cur),r.status]);
-  if(!R.supported(rows.map(r=>r.join(' ')).join(' ')))return printReport();   /* e.g. Bangla names: use the print window so nothing is lost */
+  const needBn=!R.supported(rows.map(r=>r.join(' ')).join(' '));
+  if(needBn&&!R.canBn)return printReport();   /* only if this browser cannot draw Bangla itself */
   if(rpBusy)return;rpBusy=true;
   const b=$('pdf'),old=b.textContent;b.disabled=true;b.textContent='Preparing PDF\u2026';
   try{
@@ -1278,6 +1292,7 @@ $('pdf').onclick=async()=>{
       pub=Promise.race([rpPublish(rid,snap).then(()=>'ok',e=>e),new Promise(r=>setTimeout(()=>r('slow'),12000))]);
     }
     const p2=n=>String(n).padStart(2,'0'),fname='RGCE_Customer_Report_'+now.getFullYear()+p2(now.getMonth()+1)+p2(now.getDate())+'_'+p2(now.getHours())+p2(now.getMinutes())+p2(now.getSeconds());
+    if(needBn){try{await Promise.all([400,700].flatMap(w=>[document.fonts.load(w+' 20px "Hind Siliguri"','\u0986\u09E7Aa'),document.fonts.load(w+' 20px "Baloo Da 2"','\u09E6\u09E7\u09E8')]))}catch(x){}}
     const out=await R.build({rows,fonts:window.RPF,shop:SHOP,date,filters:'All records',url:qr?url:'',qr,logo,title:fname});
     const blob=new Blob([out.bytes],{type:'application/pdf'}),href=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=href;a.download=fname+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),60000);
