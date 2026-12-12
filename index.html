@@ -732,7 +732,7 @@ const ref=()=>doc(db,'shops',OWNER);
 /* own device id: must differ from the main app's, or it would ignore these changes as its own */
 let did=localStorage.getItem('rgce_entry_device');
 if(!did){did=Math.random().toString(36).slice(2,6).toUpperCase();localStorage.setItem('rgce_entry_device',did)}
-const WID='ENTRY-'+did,DEV='Add Customer sub site on Android #'+did;
+const WID='ENTRY-'+did,DEV='Add Customer sub site on Android #'+did,WHO='Add Customer site \u00b7 Android #'+did;
 const FORM=['name','phone','address','source','note','due','paid'];
 const num=v=>Math.max(0,parseInt(v,10)||0);
 function stamp(ms){
@@ -747,6 +747,8 @@ function apply(old,op,log){
   const data={...op.data};
   if(old&&op.isNew){delete data.due;delete data.paid}
   const c={...(old||{id:op.id,dateAdded:op.date,due:0,paid:0}),...data};
+  /* who added / last edited it, shown in the main app's Details */
+  if(!old)c.addedBy=WHO;else if(!op.isNew){c.editedBy=WHO;c.editedAt=op.at}
   c.transactionHistory=[...((old?old.transactionHistory:op.first)||[])];
   if(!old&&log)log.push(...c.transactionHistory.map(t=>({c,t})));
   (op.money||[]).forEach(m=>{
