@@ -90,7 +90,7 @@ dialog::backdrop{background:transparent}
 .mb{padding:20px;font-size:14px}
 .wb{border:1px solid var(--danger);background:var(--danger-bg);color:var(--danger);padding:12px 14px;font-size:13px;font-weight:600;border-radius:4px}
 .mf{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:14px 18px;border-top:1px solid var(--border);background:var(--alt)}
-@media(prefers-reduced-motion:reduce){#dlg,#cdlg,#cdlg::backdrop{transition-duration:.01s}}
+@media(prefers-reduced-motion:reduce){#dlg,#cdlg,#idlg,#mvdlg,#cdlg::backdrop,#idlg::backdrop,#mvdlg::backdrop{transition-duration:.01s}}
 html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}dialog{overscroll-behavior:contain}
 dialog:focus{outline:none}dialog .panel{border-color:var(--strong);box-shadow:0 8px 32px rgba(0,0,0,.3)}
 #dlg{width:min(600px,94vw)}
@@ -213,7 +213,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   </form>
   <section class="panel" data-view="reg">
     <div class="ph"><i class="fas fa-users"></i>Customer Register</div>
-    <div class="pb"><input id="q" type="search" aria-label="Find a customer" placeholder="Search name, phone or address"><div class="tw"><table><thead><tr id="head"><th data-s="sl" data-l="SL">SL</th><th data-s="name" data-l="Customer Name">Customer Name</th><th data-s="address" data-l="Address">Address</th><th data-s="source" data-l="Source">Source</th><th data-s="status" data-l="Status">Status</th><th data-s="due" data-l="Total Due">Total Due</th><th data-s="paid" data-l="Total Paid">Total Paid</th><th data-s="cur" data-l="Current Due">Current Due</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div>
+    <div class="pb"><input id="q" type="search" name="customer-search" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore="true" data-form-type="other" aria-label="Find a customer" placeholder="Search name, phone or address"><div class="tw"><table><thead><tr id="head"><th data-s="sl" data-l="SL">SL</th><th data-s="name" data-l="Customer Name">Customer Name</th><th data-s="address" data-l="Address">Address</th><th data-s="source" data-l="Source">Source</th><th data-s="status" data-l="Status">Status</th><th data-s="due" data-l="Total Due">Total Due</th><th data-s="paid" data-l="Total Paid">Total Paid</th><th data-s="cur" data-l="Current Due">Current Due</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div>
     <div class="pager"><span id="info"></span><span><button type="button" class="btn" id="prev">Previous</button><span id="pg"></span><button type="button" class="btn" id="next">Next</button></span></div></div>
   </section>
   <section class="panel" data-view="rpt">
@@ -243,7 +243,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   </section>
 </div>
 <dialog id="dlg" tabindex="-1" autofocus aria-labelledby="title"></dialog>
-<dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct">Delete Customer</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div><label for="cpw" style="display:block;margin:14px 0 6px;font-weight:600">Password</label><input id="cpw" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter password to enable Delete"><div id="cpe" role="alert" style="min-height:18px;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--danger)"></div></div><div class="mf"><button type="button" class="btn" data-v="no">Cancel</button><button type="button" class="btn dng" id="cyes" data-v="yes" disabled>Delete Customer</button></div></dialog>
+<dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct">Delete Customer</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div><label for="cpw" style="display:block;margin:14px 0 6px;font-weight:600">Password</label><input id="cpw" type="password" name="delete-pin" inputmode="numeric" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true" data-form-type="other" placeholder="Enter password to enable Delete"><div id="cpe" role="alert" style="min-height:18px;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--danger)"></div></div><div class="mf"><button type="button" class="btn" data-v="no">Cancel</button><button type="button" class="btn dng" id="cyes" data-v="yes" disabled>Delete Customer</button></div></dialog>
 <dialog id="idlg" aria-labelledby="it"><div class="mh"><span id="it"></span><button type="button" class="mx" id="ix" aria-label="Close">✕</button></div><div class="mb" id="ib"></div><div class="mf"><button type="button" class="btn" id="ic">Close</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <dialog id="mvdlg" aria-labelledby="mvt"><div class="mh"><span id="mvt"></span><button type="button" class="mx" id="mvx" aria-label="Close">✕</button></div><div class="mb"><div class="mvh" id="mvmsg"></div><label for="mvto">New serial (SL)</label><input id="mvto" type="number" inputmode="numeric" min="1" step="1"><div class="mvq"><button type="button" class="btn" data-q="top">Top</button><button type="button" class="btn" data-q="up">Up</button><button type="button" class="btn" data-q="down">Down</button><button type="button" class="btn" data-q="bottom">Bottom</button></div></div><div class="mf"><button type="button" class="btn" id="mvc">Cancel</button><button type="button" class="btn" id="mvgo">Move &amp; Save</button></div></dialog>
@@ -1128,6 +1128,9 @@ function render(){
 }
 $('prev').onclick=()=>{page--;render()};
 $('next').onclick=()=>{page++;render()};
+/* a browser's saved-login autofill can drop the login email into the search box after a refresh: clear it when that happens (only an email that nobody is typing) */
+function qGuard(){const q=$('q');if(q&&document.activeElement!==q&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q.value.trim())){q.value='';page=1;render()}}
+[200,800,2000,4000].forEach(ms=>setTimeout(qGuard,ms));addEventListener('pageshow',()=>setTimeout(qGuard,300));
 $('head').onclick=e=>{const k=e.target.dataset.s;if(!k)return;dir=k===sortBy?-dir:1;sortBy=k;page=1;render()};
 
 const form=$('f');
