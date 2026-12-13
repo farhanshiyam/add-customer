@@ -243,7 +243,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
   </section>
 </div>
 <dialog id="dlg" tabindex="-1" autofocus aria-labelledby="title"></dialog>
-<dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct">Delete Customer</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no">Cancel</button><button type="button" class="btn dng" data-v="yes">Delete Customer</button></div></dialog>
+<dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct">Delete Customer</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div><label for="cpw" style="display:block;margin:14px 0 6px;font-weight:600">Password</label><input id="cpw" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter password to enable Delete"><div id="cpe" role="alert" style="min-height:18px;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--danger)"></div></div><div class="mf"><button type="button" class="btn" data-v="no">Cancel</button><button type="button" class="btn dng" id="cyes" data-v="yes" disabled>Delete Customer</button></div></dialog>
 <dialog id="idlg" aria-labelledby="it"><div class="mh"><span id="it"></span><button type="button" class="mx" id="ix" aria-label="Close">✕</button></div><div class="mb" id="ib"></div><div class="mf"><button type="button" class="btn" id="ic">Close</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <dialog id="mvdlg" aria-labelledby="mvt"><div class="mh"><span id="mvt"></span><button type="button" class="mx" id="mvx" aria-label="Close">✕</button></div><div class="mb"><div class="mvh" id="mvmsg"></div><label for="mvto">New serial (SL)</label><input id="mvto" type="number" inputmode="numeric" min="1" step="1"><div class="mvq"><button type="button" class="btn" data-q="top">Top</button><button type="button" class="btn" data-q="up">Up</button><button type="button" class="btn" data-q="down">Down</button><button type="button" class="btn" data-q="bottom">Bottom</button></div></div><div class="mf"><button type="button" class="btn" id="mvc">Cancel</button><button type="button" class="btn" id="mvgo">Move &amp; Save</button></div></dialog>
@@ -296,7 +296,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
     'Invalid backup file.':'ব্যাকআপ ফাইলটি সঠিক নয়।','Confirm Restore':'রিস্টোর নিশ্চিত করুন','Connect to the internet before restoring.':'রিস্টোরের আগে ইন্টারনেটে যুক্ত হোন।',
     'Wait until waiting entries are uploaded, then restore.':'অপেক্ষমাণ এন্ট্রি আপলোড হলে তারপর রিস্টোর করুন।','Data restored to cloud.':'ডেটা ক্লাউডে রিস্টোর হয়েছে।',
     'This account is not allowed.':'এই অ্যাকাউন্টের অনুমতি নেই।','Loading customers…':'কাস্টমার লোড হচ্ছে…','Another device':'অন্য ডিভাইস',
-    'Move':'সরান','Move Customer (change serial)':'কাস্টমার সরান (ক্রম পরিবর্তন)','Enable Move':'মুভ চালু করুন',
+    'Move':'সরান','Enter password to enable Delete':'মুছতে পাসওয়ার্ড দিন','Wrong password.':'পাসওয়ার্ড ভুল।','Move Customer (change serial)':'কাস্টমার সরান (ক্রম পরিবর্তন)','Enable Move':'মুভ চালু করুন',
     'Saved on this phone. When on, every row gets a Move button to change that customer\'s serial (SL). The new order is saved to the server and the Google Sheet.':'এই ফোনে সংরক্ষিত থাকবে। চালু করলে প্রতিটি সারিতে "সরান" বোতাম আসবে, যা দিয়ে কাস্টমারের ক্রম (SL) বদলানো যাবে। নতুন ক্রম সার্ভার ও গুগল শিটে সংরক্ষিত হবে।',
     'New serial (SL)':'নতুন ক্রম (SL)','Top':'সবার উপরে','Up':'এক ধাপ উপরে','Down':'এক ধাপ নিচে','Bottom':'সবার নিচে','Move & Save':'সরান ও সংরক্ষণ',
     'Moving…':'সরানো হচ্ছে…','Already at this serial.':'কাস্টমার আগে থেকেই এই ক্রমে আছে।','Move turned on.':'মুভ চালু হয়েছে।','Move turned off.':'মুভ বন্ধ হয়েছে।',
@@ -856,7 +856,16 @@ function edit(c){
 /* Cancel / close / Delete Customer / tap outside: the card fades out like the main app's modal */
 let cdDown=null;
 $('cdlg').addEventListener('pointerdown',e=>{cdDown=e.target});
-$('cdlg').addEventListener('click',e=>{const cd=e.currentTarget,b=e.target.closest('button');if(b)cd.close(b.dataset.v);else if(e.target===cd&&cdDown===cd)cd.close('no')});
+/* Delete asks for a password first: the Delete Customer button stays disabled until it is typed correctly */
+const DEL_PW='30582';
+const cpwOk=()=>$('cpw').value.trim()===DEL_PW;
+$('cpw').addEventListener('input',()=>{
+  const ok=cpwOk(),v=$('cpw').value.trim();
+  $('cyes').disabled=!ok;
+  $('cpe').textContent=!ok&&v.length>=DEL_PW.length?'Wrong password.':'';
+});
+$('cpw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(cpwOk())$('cdlg').close('yes')}});
+$('cdlg').addEventListener('click',e=>{const cd=e.currentTarget,b=e.target.closest('button');if(b&&b.dataset.v==='yes'&&!cpwOk())return;if(b)cd.close(b.dataset.v);else if(e.target===cd&&cdDown===cd)cd.close('no')});
 /* delete only after the customer is safely on the server: one transaction removes just that customer, then the Google Sheet is refreshed */
 async function del(c){
   if(!can('del'))return denied();
@@ -867,8 +876,9 @@ async function del(c){
   const cd=$('cdlg');
   const nm=document.createElement('strong');nm.textContent=c.name||'this customer';
   $('cmsg').replaceChildren('Are you sure you want to delete ',nm,'? This cannot be undone.');
-  cd.returnValue='';
-  const ok=await new Promise(r=>{cd.addEventListener('close',()=>r(cd.returnValue==='yes'),{once:true});const y=scrollY;cd.showModal();scrollTo(0,y)});
+  cd.returnValue='';$('cpw').value='';$('cpe').textContent='';$('cyes').disabled=true;
+  const ok=await new Promise(r=>{cd.addEventListener('close',()=>r(cd.returnValue==='yes'&&cpwOk()),{once:true});const y=scrollY;cd.showModal();scrollTo(0,y);$('cpw').focus({preventScroll:true})});
+  $('cpw').value='';
   if(!ok)return;
   m=blocked();if(m)return toast(m,'warning');
   busy=true;
