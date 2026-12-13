@@ -247,7 +247,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
 <dialog id="idlg" aria-labelledby="it"><div class="mh"><span id="it"></span><button type="button" class="mx" id="ix" aria-label="Close">✕</button></div><div class="mb" id="ib"></div><div class="mf"><button type="button" class="btn" id="ic">Close</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <dialog id="mvdlg" aria-labelledby="mvt"><div class="mh"><span id="mvt"></span><button type="button" class="mx" id="mvx" aria-label="Close">✕</button></div><div class="mb"><div class="mvh" id="mvmsg"></div><label for="mvto">New serial (SL)</label><input id="mvto" type="number" inputmode="numeric" min="1" step="1"><div class="mvq"><button type="button" class="btn" data-q="top">Top</button><button type="button" class="btn" data-q="up">Up</button><button type="button" class="btn" data-q="down">Down</button><button type="button" class="btn" data-q="bottom">Bottom</button></div></div><div class="mf"><button type="button" class="btn" id="mvc">Cancel</button><button type="button" class="btn" id="mvgo">Move &amp; Save</button></div></dialog>
-<footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span><br><small id="appVer">v2026.12.11-23</small></footer>
+<footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span><br><small id="appVer">v…</small></footer>
 </main>
 <script>
 /* ---- English / Bangla switch (saved on this phone; the page reloads once when you change it) ---- */
@@ -456,7 +456,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
   var PT = 0.75, PWpt = 595.276, PHpt = 841.89, OX = 37.795, OY = 37.795, CW = 718.11;   /* A4, 10 mm margins, 190 mm wide content */
   var ASC = 1.069, DESC = 0.293;                                                          /* Noto Sans / Open Sans line metrics */
   var WRAPK = 1.02, BADJ = 0;                                                                           /* baseline nudge (px) */
-  var COLS = [['#', 5, 'c'], ['Name', 19, 'l'], ['Address', 17, 'l'], ['Source', 8, 'c'], ['Total Due', 12, 'r'], ['Paid Amount', 13, 'r'], ['Current Due', 15, 'r'], ['Status', 11, 'c']];
+  var COLS = [['#', 5, 'c'], ['Name', 19, 'l'], ['Address', 17, 'l'], ['Source', 8, 'c'], ['Total Due', 12, 'c'], ['Paid Amount', 13, 'c'], ['Current Due', 15, 'c'], ['Status', 11, 'c']];
   var WIN = { 0x20AC: 0x80, 0x2026: 0x85, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97 };
 
   function winCode(ch) {
@@ -1562,6 +1562,27 @@ onAuthStateChanged(auth,u=>{
     if(first){PG.done('Server connected');ui();flush()}
   },e=>say('Could not load: '+e.message,true));
 });
+</script>
+<script>
+/* App version, made automatically: it comes from the published file itself (its last-modified date plus a short fingerprint of its content),
+   so every update of index.html shows a new version and nothing has to be edited by hand. The last value is kept for the next start and for offline use. */
+(function(){
+  var el=document.getElementById('appVer'),K='rz_app_ver';
+  if(!el)return;
+  try{var old=localStorage.getItem(K);if(old)el.textContent=old}catch(e){}
+  var base=location.pathname.replace(/\/(add|register|report|backup|reset|theme|index\.html|404\.html)?\/?$/,'/');
+  function fp(t){var x=2166136261,i;for(i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return('00000000'+x.toString(16)).slice(-8).slice(0,5)}
+  function get(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('x');var lm=r.headers.get('last-modified');return r.text().then(function(t){return{t:t,lm:lm}})})}
+  function run(){
+    get(base+'index.html').catch(function(){return get(base)}).then(function(o){
+      var d=o.lm?new Date(o.lm):null,ds='';
+      if(d&&!isNaN(d.getTime()))ds=d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2)+'-';
+      var v='v'+ds+fp(o.t);
+      el.textContent=v;try{localStorage.setItem(K,v)}catch(e){}
+    }).catch(function(){});
+  }
+  if(document.readyState==='complete')setTimeout(run,1500);else addEventListener('load',function(){setTimeout(run,1500)});
+})();
 </script>
 </body>
 </html>
