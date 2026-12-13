@@ -748,7 +748,7 @@ function apply(old,op,log){
   if(old&&op.isNew){delete data.due;delete data.paid}
   const c={...(old||{id:op.id,dateAdded:op.date,due:0,paid:0}),...data};
   /* who added / last edited it, shown in the main app's Details */
-  if(!old)c.addedBy=WHO;else if(!op.isNew){c.editedBy=WHO;c.editedAt=op.at}
+  if(!old){c.addedBy=WHO;c.addedAt=op.at}else if(!op.isNew){c.editedBy=WHO;c.editedAt=op.at}
   c.transactionHistory=[...((old?old.transactionHistory:op.first)||[])];
   if(!old&&log)log.push(...c.transactionHistory.map(t=>({c,t})));
   (op.money||[]).forEach(m=>{
