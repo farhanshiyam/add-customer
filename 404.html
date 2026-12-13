@@ -749,7 +749,19 @@ const ref=()=>doc(db,'shops',OWNER);
 /* own device id: must differ from the main app's, or it would ignore these changes as its own */
 let did=localStorage.getItem('rgce_entry_device');
 if(!did){did=Math.random().toString(36).slice(2,6).toUpperCase();localStorage.setItem('rgce_entry_device',did)}
-const WID='ENTRY-'+did,DEV='Add Customer sub site on Android #'+did,WHO='Add Customer site \u00b7 Android #'+did;
+/* the device name is detected from the browser, so a desktop is not recorded as Android */
+const PLAT=(()=>{
+  const ua=navigator.userAgent||'',p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+  if(/Android/i.test(ua))return 'Android';
+  if(/iPhone|iPod/i.test(ua))return 'iPhone';
+  if(/iPad/i.test(ua)||(/Mac/i.test(p)&&navigator.maxTouchPoints>1))return 'iPad';
+  if(/Win/i.test(p)||/Windows/i.test(ua))return 'Windows PC';
+  if(/Mac/i.test(p))return 'Mac';
+  if(/CrOS/i.test(ua))return 'Chromebook';
+  if(/Linux/i.test(p)||/Linux/i.test(ua))return 'Linux PC';
+  return 'Desktop';
+})();
+const WID='ENTRY-'+did,DEV='Add Customer sub site on '+PLAT+' #'+did,WHO='Add Customer site \u00b7 '+PLAT+' #'+did;
 const FORM=['name','phone','address','source','note','due','paid'];
 const num=v=>Math.max(0,parseInt(v,10)||0);
 function stamp(ms){
