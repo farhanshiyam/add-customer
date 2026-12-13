@@ -75,14 +75,14 @@ html[data-theme=dark] table,html[data-theme=dark] td{background:#1e1e1e;color:#e
 .tchip input:focus-visible+.bx{outline:2px solid var(--focus);outline-offset:2px}
 dialog{margin:auto;padding:0;border:0;background:transparent;color:var(--text);width:min(520px,94vw);max-height:92vh}
 dialog::backdrop{background:transparent}
-#cdlg{width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 32px);overflow:hidden;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.16)}
-#dlg,#cdlg{opacity:0;transform:translateY(6px);transition:transform .18s var(--sm-ease),opacity .16s ease,display .18s allow-discrete,overlay .18s allow-discrete}
-#dlg[open],#cdlg[open]{opacity:1;transform:none}
-@starting-style{#dlg[open],#cdlg[open]{opacity:0;transform:translateY(6px)}}
-#cdlg::backdrop{background:rgba(15,23,42,.18);opacity:0;transition:opacity .16s ease,display .16s allow-discrete,overlay .16s allow-discrete}
-#cdlg[open]::backdrop{opacity:1}
-@starting-style{#cdlg[open]::backdrop{opacity:0}}
-.ik{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}.ik span{color:var(--muted)}.ik b{text-align:right;word-break:break-word}.ia{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-top:12px}.ik-t{font-size:12.5px;color:var(--muted)}.ik-b{background:none;border:0;padding:2px 0;font:600 12px inherit;font-family:inherit;color:var(--primary);text-decoration:underline;cursor:pointer}.ik-d{margin-top:8px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;line-height:1.5;display:grid;gap:3px}.ik-d[hidden]{display:none}
+#cdlg,#idlg,#mvdlg{width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 32px);overflow:hidden;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.16)}
+#dlg,#cdlg,#idlg,#mvdlg{opacity:0;transform:translateY(6px);transition:transform .18s var(--sm-ease),opacity .16s ease,display .18s allow-discrete,overlay .18s allow-discrete}
+#dlg[open],#cdlg[open],#idlg[open],#mvdlg[open]{opacity:1;transform:none}
+@starting-style{#dlg[open],#cdlg[open],#idlg[open],#mvdlg[open]{opacity:0;transform:translateY(6px)}}
+#cdlg::backdrop,#idlg::backdrop,#mvdlg::backdrop{background:rgba(15,23,42,.18);opacity:0;transition:opacity .16s ease,display .16s allow-discrete,overlay .16s allow-discrete}
+#cdlg[open]::backdrop,#idlg[open]::backdrop,#mvdlg[open]::backdrop{opacity:1}
+@starting-style{#cdlg[open]::backdrop,#idlg[open]::backdrop,#mvdlg[open]::backdrop{opacity:0}}
+.ik{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}.ik span{color:var(--muted)}.ik b{text-align:right;word-break:break-word}.ia{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-top:12px}.ik-t{font-size:12.5px;color:var(--muted)}.ik-b{background:none;border:0;padding:2px 0;font:600 12px inherit;font-family:inherit;color:var(--primary);text-decoration:underline;cursor:pointer}.ik-d{margin-top:8px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;line-height:1.5;display:grid;gap:3px}.ik-d[hidden]{display:none}.mvq{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mvq .btn{padding:7px 12px}#mvto{margin-top:6px}.mvh{font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.5}
 #rzTsBanner{position:sticky;top:0;z-index:5000;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 14px;background:#fff3d6;color:#5a3b00;border-bottom:2px solid #e0a800;font-size:13.5px;font-weight:600;line-height:1.45}#rzTsBanner .tsx{flex:none;border:0;background:transparent;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0 4px}html[data-theme=dark] #rzTsBanner{background:#3a2a08;color:#ffd98a;border-bottom-color:#b88a1a}@media(prefers-color-scheme:dark){html:not([data-theme=light]) #rzTsBanner{background:#3a2a08;color:#ffd98a;border-bottom-color:#b88a1a}}.tsrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.tsrow select,.tsrow input{flex:1;min-width:110px}.tsst{font-size:12.5px;color:var(--muted)}.tslock{padding:10px 12px;border:1px dashed var(--strong);border-radius:6px;background:var(--alt);font-size:14px}
 .mh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--primary);color:#fff;font-size:14px;font-weight:700;border-bottom:3px solid var(--gold)}
 .mx{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0;border-radius:4px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:18px;line-height:1;cursor:pointer}
@@ -229,6 +229,8 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
       <div class="g full"><label>Appearance</label><small style="color:var(--muted)">Saved on this phone. Without a choice, the page follows the phone setting.</small>
         <div><label class="tchip" for="darkChk"><input type="checkbox" id="darkChk"><span class="bx"><i class="fas fa-check"></i></span><span>Dark</span></label></div></div>
       <div class="g full" id="tsHost"></div>
+      <div class="g full"><label>Move Customer (change serial)</label><small style="color:var(--muted)">Saved on this phone. When on, every row gets a Move button to change that customer's serial (SL). The new order is saved to the server and the Google Sheet.</small>
+        <div><label class="tchip" for="mvChk"><input type="checkbox" id="mvChk"><span class="bx"><i class="fas fa-check"></i></span><span>Enable Move</span></label></div></div>
     </div>
   </section>
   <section class="panel" data-view="bak">
@@ -244,6 +246,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct">Delete Customer</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no">Cancel</button><button type="button" class="btn dng" data-v="yes">Delete Customer</button></div></dialog>
 <dialog id="idlg" aria-labelledby="it"><div class="mh"><span id="it"></span><button type="button" class="mx" id="ix" aria-label="Close">✕</button></div><div class="mb" id="ib"></div><div class="mf"><button type="button" class="btn" id="ic">Close</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
+<dialog id="mvdlg" aria-labelledby="mvt"><div class="mh"><span id="mvt"></span><button type="button" class="mx" id="mvx" aria-label="Close">✕</button></div><div class="mb"><div class="mvh" id="mvmsg"></div><label for="mvto">New serial (SL)</label><input id="mvto" type="number" inputmode="numeric" min="1" step="1"><div class="mvq"><button type="button" class="btn" data-q="top">Top</button><button type="button" class="btn" data-q="up">Up</button><button type="button" class="btn" data-q="down">Down</button><button type="button" class="btn" data-q="bottom">Bottom</button></div></div><div class="mf"><button type="button" class="btn" id="mvc">Cancel</button><button type="button" class="btn" id="mvgo">Move &amp; Save</button></div></dialog>
 <footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span><br><small id="appVer">v2026.12.11-23</small></footer>
 </main>
 <script>
@@ -292,7 +295,14 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
     'PDF downloaded, but the QR online copy was NOT saved (public_reports rule missing in Firebase).':'PDF ডাউনলোড হয়েছে, কিন্তু QR-এর অনলাইন কপি সেভ হয়নি (Firebase-এ public_reports নিয়ম নেই)।',
     'Invalid backup file.':'ব্যাকআপ ফাইলটি সঠিক নয়।','Confirm Restore':'রিস্টোর নিশ্চিত করুন','Connect to the internet before restoring.':'রিস্টোরের আগে ইন্টারনেটে যুক্ত হোন।',
     'Wait until waiting entries are uploaded, then restore.':'অপেক্ষমাণ এন্ট্রি আপলোড হলে তারপর রিস্টোর করুন।','Data restored to cloud.':'ডেটা ক্লাউডে রিস্টোর হয়েছে।',
-    'This account is not allowed.':'এই অ্যাকাউন্টের অনুমতি নেই।','Loading customers…':'কাস্টমার লোড হচ্ছে…','Another device':'অন্য ডিভাইস'
+    'This account is not allowed.':'এই অ্যাকাউন্টের অনুমতি নেই।','Loading customers…':'কাস্টমার লোড হচ্ছে…','Another device':'অন্য ডিভাইস',
+    'Move':'সরান','Move Customer (change serial)':'কাস্টমার সরান (ক্রম পরিবর্তন)','Enable Move':'মুভ চালু করুন',
+    'Saved on this phone. When on, every row gets a Move button to change that customer\'s serial (SL). The new order is saved to the server and the Google Sheet.':'এই ফোনে সংরক্ষিত থাকবে। চালু করলে প্রতিটি সারিতে "সরান" বোতাম আসবে, যা দিয়ে কাস্টমারের ক্রম (SL) বদলানো যাবে। নতুন ক্রম সার্ভার ও গুগল শিটে সংরক্ষিত হবে।',
+    'New serial (SL)':'নতুন ক্রম (SL)','Top':'সবার উপরে','Up':'এক ধাপ উপরে','Down':'এক ধাপ নিচে','Bottom':'সবার নিচে','Move & Save':'সরান ও সংরক্ষণ',
+    'Moving…':'সরানো হচ্ছে…','Already at this serial.':'কাস্টমার আগে থেকেই এই ক্রমে আছে।','Move turned on.':'মুভ চালু হয়েছে।','Move turned off.':'মুভ বন্ধ হয়েছে।',
+    'Wait until the current upload finishes, then move.':'বর্তমান আপলোড শেষ হলে তারপর সরান।',
+    'This customer is still waiting to upload. Move after it is uploaded.':'এই কাস্টমার এখনো আপলোডের অপেক্ষায়। আপলোড হওয়ার পর সরান।',
+    'Connect to the internet before moving.':'সরানোর আগে ইন্টারনেটে যুক্ত হোন।','Customer not found on the server':'সার্ভারে কাস্টমার পাওয়া যায়নি'
   };
   var BNP=[
     [/^Loading… (\d+%)$/,'লোড হচ্ছে… $1'],
@@ -300,7 +310,10 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
     [/^Showing (\d+) to (\d+) of (\d+) customers$/,'$3 জন কাস্টমারের মধ্যে $1 থেকে $2 দেখানো হচ্ছে'],
     [/^Are you sure you want to delete (.*)\? This cannot be undone\.$/,function(m,n){return 'আপনি কি নিশ্চিত যে '+(n==='this customer'?'এই কাস্টমারকে':n+'-কে')+' মুছে ফেলবেন? এটি ফেরানো যাবে না।'}],
     [/^Delete failed: (.*)$/,'মোছা যায়নি: $1'],
-    [/^(Edit|Delete): (.*)$/,function(m,a,n){return (a==='Edit'?'এডিট':'মুছুন')+': '+(n==='customer'?'কাস্টমার':n)}],
+    [/^Move failed: (.*)$/,'সরানো যায়নি: $1'],[/^Moved to SL (\d+)\.$/,'ক্রম $1-এ সরানো হয়েছে।'],[/^Move customer – (.*)$/,'কাস্টমার সরান – $1'],
+    [/^Enter a serial between 1 and (\d+)\.$/,'১ থেকে $1-এর মধ্যে একটি ক্রম দিন।'],
+    [/^Current serial: SL (\d+) of (\d+)\. Customers in between shift by one place\.$/,'বর্তমান ক্রম: $2 জনের মধ্যে SL $1। মাঝের কাস্টমাররা এক ধাপ করে সরে যাবে।'],
+    [/^(Edit|Delete|Move): (.*)$/,function(m,a,n){return (a==='Edit'?'এডিট':a==='Move'?'সরান':'মুছুন')+': '+(n==='customer'?'কাস্টমার':n)}],
     [/^This phone number belongs to (.*)\. Save anyway\?$/,'এই ফোন নম্বরটি $1-এর। তবুও সংরক্ষণ করবেন?'],
     [/^Saved to server\. Transaction sheet not updated: (.*)$/,'সার্ভারে সংরক্ষিত। লেনদেন শিট আপডেট হয়নি: $1'],
     [/^Saved to server\. Sheet not updated: (.*)$/,'সার্ভারে সংরক্ষিত। শিট আপডেট হয়নি: $1'],
@@ -312,7 +325,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
     [/^Found (\d+) customers\.$/,'$1 জন কাস্টমার পাওয়া গেছে।'],
     [/^Replace all (\d+) customers on the server with (\d+) from this file\? A copy of the current data will also be downloaded\.$/,'সার্ভারের সব $1 জন কাস্টমার এই ফাইলের $2 জন দিয়ে বদলাবেন? বর্তমান ডেটার একটি কপিও ডাউনলোড হবে।'],
     [/^(.*) (increased|decreased) by (.*)$/,function(m,k,d,v){return k+' '+v+' '+(d==='increased'?'বেড়েছে':'কমেছে')}],
-    [/^🔄 (.*?) changed (.*)$/,function(m,n,r){return '🔄 '+(n==='Another device'?'অন্য ডিভাইস':n)+' পরিবর্তন করেছে '+r}]
+    [/^🔄 (.*?) changed (.*)$/,function(m,n,r){return '🔄 '+(n==='Another device'?'অন্য ডিভাইস':n)+' পরিবর্তন করেছে '+r.replace('serial order','সিরিয়ালের ক্রম')}]
   ];
   var SUB=[[' (waiting to upload)',' (আপলোডের অপেক্ষায়)'],[' (new)',' (নতুন)'],[' (deleted)',' (মুছে ফেলা)'],[' updated',' আপডেট'],[' more',' আরও']];
   function tr(str){
@@ -984,6 +997,86 @@ $('source').addEventListener('change',()=>{if(editId===null&&$('source').value)t
 document.addEventListener('visibilitychange',tsTick);addEventListener('focus',tsTick);addEventListener('storage',tsTick);
 setInterval(tsTick,1000);setTimeout(tsTick,0);
 
+/* ===== MOVE CUSTOMER (change serial) =====
+   Turned on or off in Theme & More (saved on this phone, off by default; the admin can also switch it off with the key "move").
+   The SL is the position in the server's customers list, so a move reorders that list in one transaction, then refreshes the Google Sheet. */
+function mvOn(){try{return localStorage.getItem('rz_move_on')==='1'}catch(e){return false}}
+let mvC=null,mvDown=null;
+function mvBlocked(c){
+  return busy?'Wait until the current upload finishes, then move.'
+    :(c.wait||queue().some(o=>o.id===c.id))?'This customer is still waiting to upload. Move after it is uploaded.'
+    :(!loaded||!navigator.onLine||!auth.currentUser)?'Connect to the internet before moving.':'';
+}
+const mvSl=c=>list.findIndex(x=>x.id===c.id)+1;
+function mvOpen(c){
+  if(!mvOn())return;
+  if(!can('move'))return denied();
+  const m=mvBlocked(c);if(m)return toast(m,'warning');
+  const N=list.length,sl=mvSl(c);
+  if(!sl)return toast('Customer not found on the server','error');
+  mvC=c;
+  $('mvt').textContent='Move customer – '+(title(c.name)||'');
+  $('mvmsg').textContent='Current serial: SL '+sl+' of '+N+'. Customers in between shift by one place.';
+  $('mvto').value=sl;$('mvto').max=N;
+  const y=scrollY;$('mvdlg').showModal();scrollTo(0,y);$('mvto').select();
+}
+async function moveTo(c,to){
+  if(!can('move'))return denied();
+  const m=mvBlocked(c);if(m)return toast(m,'warning');
+  busy=true;
+  try{
+    say('Moving…');
+    let sl=to,same=false;
+    await runTransaction(db,async tx=>{
+      const snap=await tx.get(ref());
+      if(!snap.exists())throw new Error('Shop data not found');
+      const arr=[...(snap.data().customers||[])];
+      const i=arr.findIndex(x=>x.id===c.id);
+      if(i<0)throw new Error('Customer not found on the server');
+      const j=Math.min(Math.max(to,1),arr.length)-1;
+      sl=j+1;same=i===j;
+      if(same)return;
+      const [it]=arr.splice(i,1);arr.splice(j,0,it);
+      tx.set(ref(),{customers:arr,customerCount:arr.length,updatedAt:serverTimestamp(),lastWriter:{id:WID,name:DEV,at:Date.now()}},{merge:true});
+    });
+    if(same){say('Server connected');toast('Already at this serial.','info')}
+    else{
+      const li=list.findIndex(x=>x.id===c.id);
+      if(li>=0){const [it]=list.splice(li,1);list.splice(Math.min(sl-1,list.length),0,it)}
+      sortBy='sl';dir=1;if(!$('q').value.trim())page=Math.ceil(sl/30);
+      localStorage.setItem(SK,'1');
+      if(await sheet(true)){say('Server connected');toast('Moved to SL '+sl+'.','success')}
+    }
+  }catch(e){say('Move failed: '+e.message,true);toast('Move failed: '+e.message,'error')}
+  busy=false;render();flush();
+}
+{
+  const chk=$('mvChk');
+  if(chk){
+    chk.checked=mvOn();
+    chk.onchange=()=>{try{chk.checked?localStorage.setItem('rz_move_on','1'):localStorage.removeItem('rz_move_on')}catch(e){}render();toast(chk.checked?'Move turned on.':'Move turned off.','success')};
+  }
+  const dlg=$('mvdlg');
+  $('mvx').onclick=$('mvc').onclick=()=>dlg.close();
+  dlg.addEventListener('pointerdown',e=>{mvDown=e.target});
+  dlg.addEventListener('click',e=>{if(e.target===dlg&&mvDown===dlg)dlg.close()});
+  dlg.addEventListener('close',()=>{mvC=null});
+  dlg.querySelectorAll('.mvq .btn').forEach(b=>b.onclick=()=>{
+    if(!mvC)return;
+    const N=list.length,cur=mvSl(mvC),q=b.dataset.q;
+    $('mvto').value=q==='top'?1:q==='bottom'?N:q==='up'?Math.max(1,cur-1):Math.min(N,cur+1);
+  });
+  const go=()=>{
+    const c=mvC;if(!c)return;
+    const N=list.length,cur=mvSl(c),to=parseInt($('mvto').value,10);
+    if(!to||to<1||to>N)return toast('Enter a serial between 1 and '+N+'.','error');
+    if(to===cur)return toast('Already at this serial.','info');
+    dlg.close();moveTo(c,to);
+  };
+  $('mvgo').onclick=go;
+  $('mvto').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+}
+
 function render(){
   const q=$('q').value.trim().toLowerCase();
   /* SL is the position in the full register, as in the main app, so searching does not renumber */
@@ -1000,6 +1093,7 @@ function render(){
     act.append(
       mk('','Edit','<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',()=>edit(r.c)),
       mk('','Details','<circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/>',()=>info(r.c)),
+      ...(mvOn()&&can('move')?[mk('','Move','<polyline points="7 9 12 4 17 9"/><polyline points="7 15 12 20 17 15"/>',()=>mvOpen(r.c))]:[]),
       mk('del','Delete','<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',()=>del(r.c))
     );
     tr.insertCell().append(act);return tr;
@@ -1435,6 +1529,7 @@ onAuthStateChanged(auth,u=>{
         if(bits.length||['name','phone','address','source','note'].some(f=>a[f]!==c[f]))out.push(nm+(bits.length?': '+bits.join(', '):' updated'));
       });
       was.forEach(c=>out.push((c.name||'Customer')+' (deleted)'));
+      if(!out.length&&next.length===list.length&&next.some((c,i)=>c.id!==list[i].id))out.push('serial order');
       if(out.length)toast(`🔄 ${(w&&w.name)||'Another device'} changed ${out.slice(0,3).join(' | ')}${out.length>3?' | +'+(out.length-3)+' more':''} · ${stamp((w&&w.at)||Date.now())}`);
     }
     list=next;
