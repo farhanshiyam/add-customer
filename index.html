@@ -139,7 +139,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
 /* feature access set in the admin app: html[data-no] lists the turned-off features */
 html[data-no~="add"] [data-go="add"],html[data-no~="reg"] [data-go="reg"],html[data-no~="bak"] [data-go="bak"],html[data-no~="rpt"] [data-go="rpt"],
 html[data-no~="edit"] .acts button[title="Edit"],html[data-no~="del"] .acts button[title="Delete"],
-html[data-no~="dl"] #dl,html[data-no~="pdf"] #pdf,html[data-no~="drive"] a[href*="drive.google.com"],
+html[data-no~="dl"] #dl,html[data-no~="pdf"] #pdf,html[data-no~="pdf"] #manual,html[data-no~="drive"] a[href*="drive.google.com"],
 html[data-no~="restore"] label[for="file"],html[data-no~="restore"] #file,html[data-no~="restore"] #preview,
 html[data-no~="save"] #saveBtn,html[data-no~="install"] #install,html[data-no~="out"] #out{display:none!important}
 html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
@@ -222,6 +222,8 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
     <div class="pb grid">
       <div class="g full"><label>Customer Report (PDF)</label><small style="color:var(--muted)">All customers with their total due, paid amount and current due. The PDF has a QR code that opens an online copy of the report. Amount-related summary is not available on this sub site.</small>
         <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="pdf"><i class="fas fa-file-pdf"></i> Download PDF Report</button></div></div>
+      <div class="g full"><label>Manual Collection Sheet</label><small style="color:var(--muted)">A printable sheet with every customer’s total due. Paid Amount and Current Due are left blank to fill by hand.</small>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="manual"><i class="fas fa-file"></i> Manual Report</button></div></div>
     </div>
   </section>
   <section class="panel" data-view="theme">
@@ -248,7 +250,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
 <dialog id="idlg" aria-labelledby="it"><div class="mh"><span id="it"></span><button type="button" class="mx" id="ix" aria-label="Close">✕</button></div><div class="mb" id="ib"></div><div class="mf"><button type="button" class="btn" id="ic">Close</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <dialog id="mvdlg" aria-labelledby="mvt"><div class="mh"><span id="mvt"></span><button type="button" class="mx" id="mvx" aria-label="Close">✕</button></div><div class="mb"><div class="mvh" id="mvmsg"></div><label for="mvto">New serial (SL)</label><input id="mvto" type="number" inputmode="numeric" min="1" step="1"><div class="mvq"><button type="button" class="btn" data-q="top">Top</button><button type="button" class="btn" data-q="up">Up</button><button type="button" class="btn" data-q="down">Down</button><button type="button" class="btn" data-q="bottom">Bottom</button></div></div><div class="mf"><button type="button" class="btn" id="mvc">Cancel</button><button type="button" class="btn" id="mvgo">Move &amp; Save</button></div></dialog>
-<footer>© Roza Gift Corner &amp; Electric<br>Powered by <span style="font-weight:600;color:var(--text)">Farhan Tanzid Shiyam</span><br><small id="appVer">v…</small></footer>
+<footer>© Roza Gift Corner &amp; Electric<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--text);text-decoration:underline">Farhan Tanzid Shiyam</a><br><small id="appVer">v…</small></footer>
 </main>
 <script>
 /* ---- English / Bangla switch (saved on this phone; the page reloads once when you change it) ---- */
@@ -268,7 +270,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
     'SL':'ক্রম','Status':'অবস্থা','Total Due':'মোট বাকি','Total Paid':'মোট পরিশোধ','Current Due':'বর্তমান বাকি','Actions':'অ্যাকশন',
     'Previous':'আগের','Next':'পরের','Download Backup (customers only)':'ব্যাকআপ ডাউনলোড (শুধু কাস্টমার)',
     'Creates a one-time JSON file from the cloud data. Invoice data is not included.':'ক্লাউডের ডেটা থেকে একটি JSON ফাইল বানায়। ইনভয়েসের ডেটা এতে থাকে না।',
-    'Download Backup':'ব্যাকআপ ডাউনলোড','Download PDF Report':'PDF রিপোর্ট ডাউনলোড','Open Drive Backup':'ড্রাইভ ব্যাকআপ খুলুন',
+    'Download Backup':'ব্যাকআপ ডাউনলোড','Download PDF Report':'PDF রিপোর্ট ডাউনলোড','Manual Collection Sheet':'ম্যানুয়াল কালেকশন শিট','Manual Report':'ম্যানুয়াল রিপোর্ট','A printable sheet with every customer’s total due. Paid Amount and Current Due are left blank to fill by hand.':'সব কাস্টমারের মোট বাকিসহ প্রিন্ট করার শিট। পরিশোধিত ও বর্তমান বাকির ঘর হাতে লেখার জন্য ফাঁকা থাকে।','Open Drive Backup':'ড্রাইভ ব্যাকআপ খুলুন',
     'Restore from Backup':'ব্যাকআপ থেকে রিস্টোর','Delete Customer':'কাস্টমার মুছুন','Close':'বন্ধ করুন','Show password':'পাসওয়ার্ড দেখান','Hide password':'পাসওয়ার্ড লুকান',
     'Could not load customers.':'কাস্টমার লোড করা যায়নি।','Hidden Due':'গোপন বাকি','Partial Paid':'আংশিক পরিশোধ','Edit Customer':'কাস্টমার এডিট',
     'Edit':'এডিট','Delete':'মুছুন','Paid':'পরিশোধিত','Due':'বাকি',
@@ -458,6 +460,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
   var ASC = 1.069, DESC = 0.293;                                                          /* Noto Sans / Open Sans line metrics */
   var WRAPK = 1.02, BADJ = 0;                                                                           /* baseline nudge (px) */
   var COLS = [['#', 5, 'c'], ['Name', 19, 'l'], ['Address', 17, 'l'], ['Source', 8, 'c'], ['Total Due', 12, 'c'], ['Paid Amount', 13, 'c'], ['Current Due', 15, 'c'], ['Status', 11, 'c']];
+  var MCOLS = [['#', 5, 'c'], ['Name', 22, 'c'], ['Address', 17, 'c'], ['Source', 8, 'c'], ['Total Due', 14, 'c'], ['Paid Amount', 17, 'c'], ['Current Due', 17, 'c']];   /* Manual Collection Sheet (same as the main app) */
   var WIN = { 0x20AC: 0x80, 0x2026: 0x85, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97 };
 
   function winCode(ch) {
@@ -556,16 +559,17 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
   /* ---------- the report ---------- */
   async function build(cfg) {
     var F = { r: new Face(cfg.fonts.r, 400), b: new Face(cfg.fonts.b, 700), x: new Face(cfg.fonts.x, 800) };
-    var rows = cfg.rows, shop = cfg.shop;
-    var pcts = COLS.map(function (c) { return c[1]; }), cx = [0], i;
+    var rows = cfg.rows, shop = cfg.shop, man = !!cfg.manual, cols = man ? MCOLS : COLS, title = man ? 'MANUAL COLLECTION SHEET' : 'CUSTOMER REPORT', section = man ? 'COLLECTION LIST' : 'CUSTOMERS';
+    var pcts = cols.map(function (c) { return c[1]; }), cx = [0], i;
     for (i = 0; i < pcts.length; i++) cx.push(cx[i] + CW * pcts[i] / 100);
     var BOT = 984, ROWMAX = 978.7, FOOT = 1008, STACK_H = 118, COMPACT_H = 82, GAP = 15, HDR = 19;
+    if (man) STACK_H = 150;                                     /* room for the blank "Total Due" box above the QR */
 
     /* row heights: wrapped cells make a taller row */
     var prep = rows.map(function (r) {
-      var cells = r.map(function (v, j) { var fk = j === 1 ? 'b' : 'r', w = cx[j + 1] - cx[j] - 13; return { t: String(v), fk: fk, lines: wrap(F[fk], v, 10, w) }; });
+      var cells = r.map(function (v, j) { var fk = j === 1 ? 'b' : 'r', sz = man && j === 4 ? 14 : 10, w = cx[j + 1] - cx[j] - 13; return { t: String(v), fk: fk, sz: sz, lines: wrap(F[fk], v, sz, w) }; });
       var n = Math.max.apply(null, cells.map(function (c) { return c.lines.length; }));
-      return { cells: cells, n: n, h: n * 13 + 9 };
+      return { cells: cells, n: n, h: Math.max(n * 13 + 9, man ? 28 : 0) };
     });
 
     /* pagination */
@@ -576,6 +580,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
       if (fitsUntil(FOOT - STACK_H) >= prep.length) { pages.push({ from: idx, to: prep.length, last: 's', top: top, bot: FOOT - STACK_H }); break; }
       if (fitsUntil(FOOT - COMPACT_H) >= prep.length) { pages.push({ from: idx, to: prep.length, last: 'c', top: top, bot: FOOT - COMPACT_H }); break; }
       while (k < prep.length && y + prep[k].h <= ROWMAX) { y += prep[k].h; k++; }
+      if (man && k === prep.length && k - idx > 1) k--;               /* the total box never sits alone under an empty table */
       if (k === idx) k = Math.min(idx + 1, prep.length);              /* never loop forever on a giant row */
       pages.push({ from: idx, to: k, last: '', top: top, bot: BOT }); idx = k;
     }
@@ -590,8 +595,8 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
         P.text(F.x, 'F3', 19, 51, 0, 21.28, shop.name);
         P.text(F.r, 'F1', 12, 51, 24, 15.6, shop.address);
         P.text(F.r, 'F1', 12, 51, 39.6, 15.6, 'Phone: ' + shop.phone);
-        if (cfg.qr) { P.qr(cfg.qr, 426, 0, 76); P.text(F.x, 'F3', 7, 464, 78, 8.05, 'SCAN', { ls: 0.4, align: 'c' }); }
-        P.text(F.x, 'F3', 13, CW, 0, 14.3, 'CUSTOMER REPORT', { ls: 1.2, align: 'r' });
+        if (cfg.qr) { var hx = man ? 372 : 426; P.qr(cfg.qr, hx, 0, 76); P.text(F.x, 'F3', 7, hx + 38, 78, 8.05, 'SCAN', { ls: 0.4, align: 'c' }); }
+        P.text(F.x, 'F3', 13, CW, 0, 14.3, title, { ls: 1.2, align: 'r' });
         var meta = [['Date', date], ['Records', String(rows.length)], ['Page', (pn + 1) + ' of ' + total]], my = 16.3;
         meta.forEach(function (m) {
           var vw = F.b.width(m[1], 9.5, 0), lw = F.r.width(m[0] + ': ', 9.5, 0);
@@ -602,15 +607,18 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
         P.hline(0, 90, CW, 1.5);
         /* filters note: left bar + text */
         P.fillRect(0, 105.5, 2, 23.3);
-        P.text(F.b, 'F2', 9.5, 10, 110.5, 13.3, 'Filters applied:');
-        P.text(F.r, 'F1', 9.5, 10 + F.b.width('Filters applied:', 9.5, 0) + F.r.width(' ', 9.5, 0), 110.5, 13.3, cfg.filters);
-        P.text(F.x, 'F3', 10, 0, 132.8, 13.5, 'CUSTOMERS', { ls: 0.7 });
+        if (man) P.text(F.r, 'F1', 9.5, 10, 110.5, 13.3, 'Fill the \u201CPaid Amount\u201D and \u201CCurrent Due\u201D columns by hand.');
+        else {
+          P.text(F.b, 'F2', 9.5, 10, 110.5, 13.3, 'Filters applied:');
+          P.text(F.r, 'F1', 9.5, 10 + F.b.width('Filters applied:', 9.5, 0) + F.r.width(' ', 9.5, 0), 110.5, 13.3, cfg.filters);
+        }
+        P.text(F.x, 'F3', 10, 0, 132.8, 13.5, section, { ls: 0.7 });
         P.hline(0, 148, CW, 1);
       } else {
-        P.text(F.x, 'F3', 10, 0, 0, 13.5, 'CUSTOMER REPORT (CONTINUED)', { ls: 0.7 });
+        P.text(F.x, 'F3', 10, 0, 0, 13.5, title + ' (CONTINUED)', { ls: 0.7 });
         P.text(F.b, 'F2', 9, CW, 0.7, 12.15, 'Page ' + (pn + 1) + ' of ' + total, { align: 'r' });
         P.hline(0, 18, CW, 1);
-        P.text(F.x, 'F3', 10, 0, 25 + 4, 13.5, 'CUSTOMERS', { ls: 0.7 });
+        P.text(F.x, 'F3', 10, 0, 25 + 4, 13.5, section, { ls: 0.7 });
         P.hline(0, 44, CW, 1);
       }
       /* table */
@@ -619,9 +627,9 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
       items.forEach(function (it) { ry += it.h; lines.push(ry); });
       lines.push(B);
       lines.forEach(function (ly) { P.hline(0, ly, CW + 1, 1); });
-      for (j = 0; j <= COLS.length; j++) P.vline(cx[j], T, B - T + 1, 1);
+      for (j = 0; j <= cols.length; j++) P.vline(cx[j], T, B - T + 1, 1);
       /* header cells */
-      COLS.forEach(function (col, jj) {   /* header text is centred in its cell; long names use two lines */
+      cols.forEach(function (col, jj) {   /* header text is centred in its cell; long names use two lines */
         var parts = col[0].toUpperCase().split('\n'), hh = 11.5, y0 = T + (HDR - parts.length * hh) / 2 + 0.8, mid = (cx[jj] + cx[jj + 1]) / 2 + 0.5;
         parts.forEach(function (ln, li) { P.text(F.x, 'F3', 9, mid, y0 + li * hh, 10.35, ln, { ls: 0.4, align: 'c' }); });
       });
@@ -629,17 +637,21 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
       var yy = T + HDR;
       items.forEach(function (it) {
         it.cells.forEach(function (cell, jj) {
-          var col = COLS[jj], blockH = cell.lines.length * 13, ty = yy + 1 + (it.h - 1 - blockH) / 2;
+          var col = cols[jj], blockH = cell.lines.length * 13, ty = yy + 1 + (it.h - 1 - blockH) / 2;
           cell.lines.forEach(function (ln, li) {
             var x = col[2] === 'l' ? cx[jj] + 6.5 : col[2] === 'r' ? cx[jj + 1] - 6.5 : (cx[jj] + cx[jj + 1]) / 2 + 0.5;
-            P.text(F[cell.fk], cell.fk === 'b' ? 'F2' : 'F1', 10, x, ty + li * 13, 13, ln, { align: col[2] === 'l' ? 'l' : col[2] === 'r' ? 'r' : 'c' });
+            P.text(F[cell.fk], cell.fk === 'b' ? 'F2' : 'F1', cell.sz, x, ty + li * 13, 13, ln, { align: col[2] === 'l' ? 'l' : col[2] === 'r' ? 'r' : 'c' });
           });
         });
         yy += it.h;
       });
       /* below the table */
+      function totalBox(x, y, w) {                            /* blank total, written by hand */
+        P.hline(x, y, w, 1.5); P.text(F.x, 'F3', 11, x + 6, y + 4, 14.85, 'Total Due'); P.hline(x, y + 22, w, 1.5);
+      }
       if (pg.last === 's') {
         var ty0 = B + 1, qy = ty0 + 10;
+        if (man) { totalBox(CW - 320, ty0 + 8, 320); qy = ty0 + 42; }
         if (cfg.qr) {
           P.qr(cfg.qr, CW - 95, qy, 95);
           P.text(F.x, 'F3', 8.5, 0, qy + 34.7, 11.5, 'SCAN TO VIEW THIS REPORT ONLINE', { ls: 0.7 });
@@ -647,6 +659,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
         }
       } else if (pg.last === 'c') {
         var cy = B + 1 + 8, TW = 320, TX = CW - TW;
+        if (man) totalBox(TX, cy, TW);
         if (cfg.qr) {
           P.qr(cfg.qr, 0, cy, 72);
           P.text(F.x, 'F3', 8.5, 82, cy + 20, 11.5, 'SCAN TO VIEW THIS REPORT ONLINE', { ls: 0.7 });
@@ -659,7 +672,15 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
       P.dash(0, FOOT, CW, 3, 2, 1);
       P.text(F.b, 'F2', 9, CW / 2, FOOT + 6, 12.6, 'Thank you for your business.', { align: 'c' });
       P.text(F.r, 'F1', 9, CW / 2, FOOT + 6 + 12.6, 12.6, 'Computer-generated document. No signature required.', { align: 'c' });
-      P.text(F.r, 'F1', 9, CW / 2, FOOT + 6 + 25.2, 12.6, 'Amount-related summary is not available on this sub site.', { align: 'c' });
+      if (man) {                                               /* "Powered by <name>": the name opens WhatsApp */
+        var pre = 'Powered by ', who = 'Farhan Tanzid Shiyam', pw = F.r.width(pre, 9, 0), ww = F.b.width(who, 9, 0), px = (CW - pw - ww) / 2, py = FOOT + 6 + 25.2;
+        P.text(F.r, 'F1', 9, px, py, 12.6, pre);
+        P.o.push('q 0.04 0.3 0.65 rg');
+        P.text(F.b, 'F2', 9, px + pw, py, 12.6, who);
+        P.fillRect(px + pw, py + 11.2, ww, 0.6);
+        P.o.push('Q');
+        P.link = [P.X(px + pw), P.Y(py + 12.6), P.X(px + pw + ww), P.Y(py)];
+      } else P.text(F.r, 'F1', 9, CW / 2, FOOT + 6 + 25.2, 12.6, 'Amount-related summary is not available on this sub site.', { align: 'c' });
       return P;
     });
 
@@ -692,7 +713,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
     out.forEach(function (pg0, pi) { imgAt[pi] = ib; ib += pg0.imgs.length * 2; });
     for (i = 0; i < pages.length; i++) {
       var pn2 = firstPage + i * 2, pgo = out[i], content = latin1(pgo.o.join('\n') + '\n');
-      begin(pn2); w('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PWpt + ' ' + PHpt + '] /Contents ' + (pn2 + 1) + ' 0 R /Resources << /Font << /F1 5 0 R /F2 8 0 R /F3 11 0 R >>' + ((cfg.logo || pgo.imgs.length) ? ' /XObject << ' + (cfg.logo ? '/Im1 ' + imgN + ' 0 R ' : '') + pgo.imgs.map(function (m, mi) { return '/BN' + mi + ' ' + (imgAt[i] + mi * 2) + ' 0 R '; }).join('') + '>>' : '') + ' >> >>\nendobj\n');
+      begin(pn2); w('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PWpt + ' ' + PHpt + '] /Contents ' + (pn2 + 1) + ' 0 R /Resources << /Font << /F1 5 0 R /F2 8 0 R /F3 11 0 R >>' + ((cfg.logo || pgo.imgs.length) ? ' /XObject << ' + (cfg.logo ? '/Im1 ' + imgN + ' 0 R ' : '') + pgo.imgs.map(function (m, mi) { return '/BN' + mi + ' ' + (imgAt[i] + mi * 2) + ' 0 R '; }).join('') + '>>' : '') + ' >>' + (pgo.link ? ' /Annots [ << /Type /Annot /Subtype /Link /Rect [' + pgo.link.map(f2).join(' ') + '] /Border [0 0 0] /A << /S /URI /URI (https://wa.me/8801319362189) >> >> ]' : '') + ' >>\nendobj\n');
       await stream(pn2 + 1, '', content);
       for (var mi2 = 0; mi2 < pgo.imgs.length; mi2++) {
         var im = pgo.imgs[mi2], on = imgAt[i] + mi2 * 2;
@@ -735,7 +756,7 @@ const say=(t,bad)=>PG.say(t,bad);
 /* Loading % also shown in the Customer Register (empty table) and on the Download Backup button until data is loaded */
 function ui(){
   const ld=!loaded&&PG.on(),l=$('ld');
-  $('dl').disabled=ld;$('pdf').disabled=ld;
+  $('dl').disabled=ld;$('pdf').disabled=ld;$('manual').disabled=ld;
   $('dli').className=ld?'fas fa-circle-notch fa-spin':'fas fa-download';
   $('dlt').textContent=ld?`Loading… ${PG.pct()}%`:'Download Backup';
   if(l)l.textContent=ld?`${PG.label()} ${PG.pct()}%`:'Could not load customers.';
@@ -1488,7 +1509,8 @@ async function dlLog(kind,x){
 addEventListener('online',()=>setTimeout(dlFlush,1500));
 setInterval(dlFlush,60000);setTimeout(dlFlush,8000);
 let rpBusy=false;
-$('pdf').onclick=async()=>{
+const rpManualTotals='<table style="width:100%;max-width:320px;margin-left:auto;border-collapse:collapse;font-size:12px;"><tr><td style="padding:6px 8px;border-bottom:1px solid var(--border);font-weight:800;">Total Due</td><td style="padding:6px 8px;border-bottom:1px solid var(--border);text-align:right;">&nbsp;</td></tr></table>';
+async function rpRun(man,b){
   if(!can('pdf'))return denied();
   if(!loaded)return toast('Customer data is not loaded yet.');
   const list=view().map(row);
@@ -1499,20 +1521,23 @@ $('pdf').onclick=async()=>{
   const needBn=!R.supported(rows.map(r=>r.join(' ')).join(' '));
   if(needBn&&!R.canBn)return toast('This browser cannot draw Bangla in the PDF.','error');
   if(rpBusy)return;rpBusy=true;
-  const b=$('pdf'),old=b.textContent;b.disabled=true;b.textContent='Preparing PDF\u2026';
+  const old=b.innerHTML;b.disabled=true;b.textContent='Preparing PDF\u2026';
   try{
     const now=new Date(),date=now.toLocaleDateString('en-GB'),rid=Array.from(crypto.getRandomValues(new Uint8Array(14)),x=>RP_ALPHA[x%32]).join(''),url=RP_BASE+'?rpt='+rid;
     const [qr,logo]=await Promise.all([rpQr(url),rpLogo()]);
     let pub=Promise.resolve('skip');
     if(qr){
-      const snap={title:'Customer Report',meta:[['Date',date],['Records',rows.length]],info:[],pre:'<div class="ap-notes"><strong>Filters applied:</strong> All records</div>',section:'Customers',
+      const snap=man?{title:'Manual Collection Sheet',meta:[['Date',date],['Records',rows.length]],info:[],pre:'<div class="ap-notes">Fill the “Paid Amount” and “Current Due” columns by hand.</div>',section:'Collection List',rowH:28,
+        cols:[{h:'#',w:5,a:'center',ha:'center'},{h:'Name',w:22,ha:'center'},{h:'Address',w:17,ha:'center'},{h:'Source',w:8,a:'center',ha:'center'},{h:'Total Due',w:14,a:'center',ha:'center'},{h:'Paid Amount',w:17,a:'center',ha:'center'},{h:'Current Due',w:17,a:'center',ha:'center'}],
+        rows:rows.map(r=>[r[0],'<strong>'+rpEsc(r[1])+'</strong>',rpEsc(r[2]),rpEsc(r[3]),r[4],'','']),last:rpManualTotals+rpOnlineLast(),emptyText:''}
+      :{title:'Customer Report',meta:[['Date',date],['Records',rows.length]],info:[],pre:'<div class="ap-notes"><strong>Filters applied:</strong> All records</div>',section:'Customers',
         cols:[{h:'#',w:5,a:'center'},{h:'Name',w:19},{h:'Address',w:17},{h:'Source',w:8,a:'center'},{h:'Total Due',w:12,a:'right'},{h:'Paid Amount',w:13,a:'right'},{h:'Current Due',w:15,a:'right'},{h:'Status',w:11,a:'center'}],
         rows:rows.map(r=>[r[0],'<strong>'+rpEsc(r[1])+'</strong>',rpEsc(r[2]),rpEsc(r[3]),r[4],r[5],r[6],rpEsc(r[7])]),last:rpOnlineLast(),emptyText:''};
       pub=Promise.race([rpPublish(rid,snap).then(()=>'ok',e=>e),new Promise(r=>setTimeout(()=>r('slow'),12000))]);
     }
-    const p2=n=>String(n).padStart(2,'0'),fname='RGCE_Customer_Report_'+now.getFullYear()+p2(now.getMonth()+1)+p2(now.getDate())+'_'+p2(now.getHours())+p2(now.getMinutes())+p2(now.getSeconds());
+    const p2=n=>String(n).padStart(2,'0'),fname=(man?'RGCE_Manual_Collection_Sheet_':'RGCE_Customer_Report_')+now.getFullYear()+p2(now.getMonth()+1)+p2(now.getDate())+'_'+p2(now.getHours())+p2(now.getMinutes())+p2(now.getSeconds());
     if(needBn){try{await Promise.all([400,700].flatMap(w=>[document.fonts.load(w+' 20px "Hind Siliguri"','\u0986\u09E7Aa'),document.fonts.load(w+' 20px "Baloo Da 2"','\u09E6\u09E7\u09E8')]))}catch(x){}}
-    const out=await R.build({rows,fonts:window.RPF,shop:SHOP,date,filters:'All records',url:qr?url:'',qr,logo,title:fname});
+    const out=await R.build({manual:man,rows:man?rows.map(r=>[r[0],r[1],r[2],r[3],r[4],'','']):rows,fonts:window.RPF,shop:SHOP,date,filters:'All records',url:qr?url:'',qr,logo,title:fname});
     const blob=new Blob([out.bytes],{type:'application/pdf'}),href=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=href;a.download=fname+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),60000);
     const r=await pub;
@@ -1523,8 +1548,10 @@ $('pdf').onclick=async()=>{
     else toast(r&&r.code==='permission-denied'?'PDF downloaded, but the QR online copy was NOT saved (public_reports rule missing in Firebase).':'PDF downloaded, but the QR online copy was NOT saved: '+((r&&r.message)||'error'),'warning');
   }catch(e){
     console.warn('pdf',e);toast('PDF could not be created: '+((e&&e.message)||'error'),'error');
-  }finally{rpBusy=false;b.disabled=false;b.textContent=old}
-};
+  }finally{rpBusy=false;b.disabled=false;b.innerHTML=old}
+}
+$('pdf').onclick=()=>rpRun(false,$('pdf'));
+$('manual').onclick=()=>rpRun(true,$('manual'));
 $('file').onchange=async e=>{
   if(!can('restore')){e.target.value='';return denied()}
   const box=$('preview'),file=e.target.files[0];
