@@ -959,22 +959,37 @@ $('idlg').addEventListener('click',e=>{if(e.target===$('idlg'))$('idlg').close()
 /* ===== TIMED AUTO-SOURCE (Theme & More page) =====
    Saved on this phone with an expiry time. While active the Source field of the Add Customer form is hidden and every new customer gets this source.
    When it expires it is cleared by itself and a banner stays at the top until it is dismissed, a source is chosen by hand, or a new timed source is set. */
-const TS_KEY='rz_timed_source',TSB_KEY='rz_timed_source_banner';
 const tsBn=()=>{try{return localStorage.getItem('rgce_lang')==='bn'}catch(e){return false}};
 const tsT=(en,bn)=>tsBn()?bn:en;
 const tsD=v=>tsBn()?String(v).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(v);
 const tsRead=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
-function tsGet(){const o=tsRead(TS_KEY);return o&&o.source&&o.exp>Date.now()?o:null}
 function tsClock(ms){const d=new Date(ms);let h=d.getHours();const pm=h>=12;h=h%12||12;return tsD(h+':'+('0'+d.getMinutes()).slice(-2))+' '+(pm?tsT('PM','অপরাহ্ণ'):tsT('AM','পূর্বাহ্ণ'))}
 function tsLeft(ms){const m=Math.max(0,Math.ceil(ms/60000));return m>=60?tsD(Math.floor(m/60))+tsT('h ',' ঘ ')+tsD(m%60)+tsT('m',' মি'):tsD(m)+tsT(' min',' মিনিট')}
-function tsDismissBanner(){try{localStorage.removeItem(TSB_KEY)}catch(e){}tsRefresh()}
-function tsSave(src,min){try{localStorage.setItem(TS_KEY,JSON.stringify({source:src,min:min,exp:Date.now()+min*60000}));localStorage.removeItem(TSB_KEY)}catch(e){}tsRefresh()}
-function tsClear(){try{localStorage.removeItem(TS_KEY)}catch(e){}tsRefresh()}
-function tsTick(){
-  const o=tsRead(TS_KEY);
-  if(o&&!(o.exp>Date.now())){try{localStorage.removeItem(TS_KEY);localStorage.setItem(TSB_KEY,JSON.stringify({source:o.source||'',at:o.exp||Date.now()}))}catch(e){}}
-  tsRefresh();
+/* server copy: app_settings/timed_source (one document shared by the main, admin and add-customer apps; the local copy is only a cache) */
+const TS_CACHE = 'rz_ts_doc';
+let TSX = null, tsUnsub = null, tsRetryAt = 0;
+function tsNorm(d) { return d && typeof d === 'object' ? { source: String(d.source || ''), min: +d.min || 0, exp: +d.exp || 0, rev: +d.rev || 0, by: String(d.by || ''), cleared: !!d.cleared, dismissedRev: +d.dismissedRev || 0 } : null; }
+TSX = tsNorm(tsRead(TS_CACHE));
+function tsCache() { try { if (TSX) localStorage.setItem(TS_CACHE, JSON.stringify(TSX)); else localStorage.removeItem(TS_CACHE); } catch (e) {} }
+function tsGet() { return TSX && !TSX.cleared && TSX.source && TSX.exp > Date.now() ? TSX : null; }
+function tsBannerInfo() { return TSX && !TSX.cleared && TSX.source && TSX.exp <= Date.now() && TSX.dismissedRev !== TSX.rev ? TSX : null; }
+function tsRemote(data, merge) { try { if (tsReady()) return tsSet(tsRef(), data, merge ? { merge: true } : undefined).catch(e => console.warn('timed source sync', e && e.code)); } catch (e) {} }
+function tsDismissBanner() { if (tsBannerInfo()) { TSX.dismissedRev = TSX.rev; tsCache(); tsRemote({ dismissedRev: TSX.rev }, true); } tsRefresh(); }
+function tsSave(src, min) { const rev = Date.now(); TSX = { source: src, min: min, exp: rev + min * 60000, rev: rev, by: tsWho(), cleared: false, dismissedRev: 0 }; tsCache(); tsRemote(TSX, false); tsRefresh(); }
+function tsClear() { TSX = { source: '', min: 0, exp: 0, rev: Date.now(), by: tsWho(), cleared: true, dismissedRev: 0 }; tsCache(); tsRemote(TSX, false); tsRefresh(); }
+function tsSync() {
+  const ok = tsReady();
+  if (ok && !tsUnsub && Date.now() >= tsRetryAt) {
+    try { tsUnsub = tsListen(snap => { if (snap.metadata.hasPendingWrites) return; TSX = snap.exists() ? tsNorm(snap.data()) : null; tsCache(); tsRefresh(); }, e => { console.warn('timed source listen', e && e.code); tsUnsub = null; tsRetryAt = Date.now() + 60000; }); }
+    catch (e) { tsUnsub = null; tsRetryAt = Date.now() + 60000; }
+  } else if (!ok && tsUnsub) { try { tsUnsub(); } catch (e) {} tsUnsub = null; }
 }
+function tsTick() { tsSync(); tsRefresh(); }
+function tsWho() { return WHO; }
+function tsReady() { return !!(auth.currentUser && auth.currentUser.uid === OWNER); }
+function tsRef() { return doc(db, 'app_settings', 'timed_source'); }
+function tsSet(ref, data, opt) { return opt ? setDoc(ref, data, opt) : setDoc(ref, data); }
+function tsListen(ok, err) { return onSnapshot(tsRef(), ok, err); }
 function tsRefresh(){
   const a=tsGet(),grp=$('sourceGroup'),adding=editId===null;
   if(grp){
@@ -988,7 +1003,7 @@ function tsRefresh(){
       note.querySelector('span').textContent='· '+tsT('auto until ','অটো, ')+tsClock(a.exp)+(tsBn()?' পর্যন্ত':'');
     }else if(note)note.remove();
   }
-  let bar=$('rzTsBanner');const b=tsRead(TSB_KEY);
+  let bar=$('rzTsBanner');const b = tsBannerInfo();
   if(b&&!a){
     if(!bar){bar=document.createElement('div');bar.id='rzTsBanner';bar.setAttribute('role','alert');document.body.insertBefore(bar,document.body.firstChild)}
     const msg=tsT('Timed source expired'+(b.source?' (source '+b.source+')':'')+'. New customers no longer get it automatically. Choose a source yourself or set a new timed source in Theme & More.',
@@ -1016,8 +1031,7 @@ function tsMount(){
   tsRefresh();
 }
 $('source').addEventListener('change',()=>{if(editId===null&&$('source').value)tsDismissBanner()});
-document.addEventListener('visibilitychange',tsTick);addEventListener('focus',tsTick);addEventListener('storage',tsTick);
-setInterval(tsTick,1000);setTimeout(tsTick,0);
+document.addEventListener('visibilitychange',tsTick);addEventListener('focus',tsTick);setInterval(tsTick,1000);setTimeout(tsTick,0);
 
 /* ===== MOVE CUSTOMER (change serial) =====
    Turned on or off in Theme & More (saved on this phone, off by default; the admin can also switch it off with the key "move").
