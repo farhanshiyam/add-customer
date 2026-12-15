@@ -222,8 +222,8 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
     <div class="pb grid">
       <div class="g full"><label>Customer Report (PDF)</label><small style="color:var(--muted)">All customers with their total due, paid amount and current due. The PDF has a QR code that opens an online copy of the report. Amount-related summary is not available on this sub site.</small>
         <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="pdf"><i class="fas fa-file-pdf"></i> Download PDF Report</button></div></div>
-      <div class="g full"><label>Manual Collection Sheet</label><small style="color:var(--muted)">A printable sheet with every customer’s total due. Paid Amount and Current Due are left blank to fill by hand.</small>
-        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="manual"><i class="fas fa-file"></i> Manual Report</button></div></div>
+      <div class="g full"><label>Collection Sheet</label><small style="color:var(--muted)">A printable sheet with every customer’s total due. Paid Amount and Current Due are left blank to fill by hand.</small>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="manual"><i class="fas fa-file"></i> Collection Sheet</button></div></div>
     </div>
   </section>
   <section class="panel" data-view="theme">
@@ -270,7 +270,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
     'SL':'ক্রম','Status':'অবস্থা','Total Due':'মোট বাকি','Total Paid':'মোট পরিশোধ','Current Due':'বর্তমান বাকি','Actions':'অ্যাকশন',
     'Previous':'আগের','Next':'পরের','Download Backup (customers only)':'ব্যাকআপ ডাউনলোড (শুধু কাস্টমার)',
     'Creates a one-time JSON file from the cloud data. Invoice data is not included.':'ক্লাউডের ডেটা থেকে একটি JSON ফাইল বানায়। ইনভয়েসের ডেটা এতে থাকে না।',
-    'Download Backup':'ব্যাকআপ ডাউনলোড','Download PDF Report':'PDF রিপোর্ট ডাউনলোড','Manual Collection Sheet':'ম্যানুয়াল কালেকশন শিট','Manual Report':'ম্যানুয়াল রিপোর্ট','A printable sheet with every customer’s total due. Paid Amount and Current Due are left blank to fill by hand.':'সব কাস্টমারের মোট বাকিসহ প্রিন্ট করার শিট। পরিশোধিত ও বর্তমান বাকির ঘর হাতে লেখার জন্য ফাঁকা থাকে।','Open Drive Backup':'ড্রাইভ ব্যাকআপ খুলুন',
+    'Download Backup':'ব্যাকআপ ডাউনলোড','Download PDF Report':'PDF রিপোর্ট ডাউনলোড','Collection Sheet':'কালেকশন শিট','A printable sheet with every customer’s total due. Paid Amount and Current Due are left blank to fill by hand.':'সব কাস্টমারের মোট বাকিসহ প্রিন্ট করার শিট। পরিশোধিত ও বর্তমান বাকির ঘর হাতে লেখার জন্য ফাঁকা থাকে।','Open Drive Backup':'ড্রাইভ ব্যাকআপ খুলুন',
     'Restore from Backup':'ব্যাকআপ থেকে রিস্টোর','Delete Customer':'কাস্টমার মুছুন','Close':'বন্ধ করুন','Show password':'পাসওয়ার্ড দেখান','Hide password':'পাসওয়ার্ড লুকান',
     'Could not load customers.':'কাস্টমার লোড করা যায়নি।','Hidden Due':'গোপন বাকি','Partial Paid':'আংশিক পরিশোধ','Edit Customer':'কাস্টমার এডিট',
     'Edit':'এডিট','Delete':'মুছুন','Paid':'পরিশোধিত','Due':'বাকি',
@@ -559,7 +559,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
   /* ---------- the report ---------- */
   async function build(cfg) {
     var F = { r: new Face(cfg.fonts.r, 400), b: new Face(cfg.fonts.b, 700), x: new Face(cfg.fonts.x, 800) };
-    var rows = cfg.rows, shop = cfg.shop, man = !!cfg.manual, cols = man ? MCOLS : COLS, title = man ? 'MANUAL COLLECTION SHEET' : 'CUSTOMER REPORT', section = man ? 'COLLECTION LIST' : 'CUSTOMERS';
+    var rows = cfg.rows, shop = cfg.shop, man = !!cfg.manual, cols = man ? MCOLS : COLS, title = man ? 'COLLECTION SHEET' : 'CUSTOMER REPORT', section = man ? 'COLLECTION LIST' : 'CUSTOMERS';
     var pcts = cols.map(function (c) { return c[1]; }), cx = [0], i;
     for (i = 0; i < pcts.length; i++) cx.push(cx[i] + CW * pcts[i] / 100);
     var BOT = 984, ROWMAX = 978.7, FOOT = 1008, STACK_H = 118, COMPACT_H = 82, GAP = 15, HDR = 19;
@@ -672,6 +672,7 @@ window.RPF={"r":{"b64":"AAEAAAALAIAAAwAwT1MvMnGEA9sAAAE4AAAAYGNtYXBlbGMWAAAEzAAA
       P.dash(0, FOOT, CW, 3, 2, 1);
       P.text(F.b, 'F2', 9, CW / 2, FOOT + 6, 12.6, 'Thank you for your business.', { align: 'c' });
       P.text(F.r, 'F1', 9, CW / 2, FOOT + 6 + 12.6, 12.6, 'Computer-generated document. No signature required.', { align: 'c' });
+      if (man && cfg.ver) P.text(F.r, 'F1', 8, CW, FOOT + 6 + 25.2 + 1.5, 11, cfg.ver, { align: 'r' });   /* app version, bottom-right corner of every page */
       if (man) {                                               /* "Powered by <name>": the name opens WhatsApp */
         var pre = 'Powered by ', who = 'Farhan Tanzid Shiyam', pw = F.r.width(pre, 9, 0), ww = F.b.width(who, 9, 0), px = (CW - pw - ww) / 2, py = FOOT + 6 + 25.2;
         P.text(F.r, 'F1', 9, px, py, 12.6, pre);
@@ -1509,6 +1510,7 @@ async function dlLog(kind,x){
 addEventListener('online',()=>setTimeout(dlFlush,1500));
 setInterval(dlFlush,60000);setTimeout(dlFlush,8000);
 let rpBusy=false;
+const rpVer=()=>{let v='';try{v=(document.getElementById('appVer')||{}).textContent||''}catch(e){}if(!/^v\d/.test(v)){try{v=localStorage.getItem('rz_app_ver')||''}catch(e){}}return /^v\d/.test(v)?v:''};
 const rpManualTotals='<table style="width:100%;max-width:320px;margin-left:auto;border-collapse:collapse;font-size:12px;"><tr><td style="padding:6px 8px;border-bottom:1px solid var(--border);font-weight:800;">Total Due</td><td style="padding:6px 8px;border-bottom:1px solid var(--border);text-align:right;">&nbsp;</td></tr></table>';
 async function rpRun(man,b){
   if(!can('pdf'))return denied();
@@ -1527,7 +1529,7 @@ async function rpRun(man,b){
     const [qr,logo]=await Promise.all([rpQr(url),rpLogo()]);
     let pub=Promise.resolve('skip');
     if(qr){
-      const snap=man?{title:'Manual Collection Sheet',meta:[['Date',date],['Records',rows.length]],info:[],pre:'<div class="ap-notes">Fill the “Paid Amount” and “Current Due” columns by hand.</div>',section:'Collection List',rowH:28,
+      const snap=man?{title:'Collection Sheet',meta:[['Date',date],['Records',rows.length]],info:[],pre:'<div class="ap-notes">Fill the “Paid Amount” and “Current Due” columns by hand.</div>',section:'Collection List',rowH:28,
         cols:[{h:'#',w:5,a:'center',ha:'center'},{h:'Name',w:22,ha:'center'},{h:'Address',w:17,ha:'center'},{h:'Source',w:8,a:'center',ha:'center'},{h:'Total Due',w:14,a:'center',ha:'center'},{h:'Paid Amount',w:17,a:'center',ha:'center'},{h:'Current Due',w:17,a:'center',ha:'center'}],
         rows:rows.map(r=>[r[0],'<strong>'+rpEsc(r[1])+'</strong>',rpEsc(r[2]),rpEsc(r[3]),r[4],'','']),last:rpManualTotals+rpOnlineLast(),emptyText:''}
       :{title:'Customer Report',meta:[['Date',date],['Records',rows.length]],info:[],pre:'<div class="ap-notes"><strong>Filters applied:</strong> All records</div>',section:'Customers',
@@ -1535,9 +1537,9 @@ async function rpRun(man,b){
         rows:rows.map(r=>[r[0],'<strong>'+rpEsc(r[1])+'</strong>',rpEsc(r[2]),rpEsc(r[3]),r[4],r[5],r[6],rpEsc(r[7])]),last:rpOnlineLast(),emptyText:''};
       pub=Promise.race([rpPublish(rid,snap).then(()=>'ok',e=>e),new Promise(r=>setTimeout(()=>r('slow'),12000))]);
     }
-    const p2=n=>String(n).padStart(2,'0'),fname=(man?'RGCE_Manual_Collection_Sheet_':'RGCE_Customer_Report_')+now.getFullYear()+p2(now.getMonth()+1)+p2(now.getDate())+'_'+p2(now.getHours())+p2(now.getMinutes())+p2(now.getSeconds());
+    const p2=n=>String(n).padStart(2,'0'),fname=(man?'RGCE_Collection_Sheet_':'RGCE_Customer_Report_')+now.getFullYear()+p2(now.getMonth()+1)+p2(now.getDate())+'_'+p2(now.getHours())+p2(now.getMinutes())+p2(now.getSeconds());
     if(needBn){try{await Promise.all([400,700].flatMap(w=>[document.fonts.load(w+' 20px "Hind Siliguri"','\u0986\u09E7Aa'),document.fonts.load(w+' 20px "Baloo Da 2"','\u09E6\u09E7\u09E8')]))}catch(x){}}
-    const out=await R.build({manual:man,rows:man?rows.map(r=>[r[0],r[1],r[2],r[3],r[4],'','']):rows,fonts:window.RPF,shop:SHOP,date,filters:'All records',url:qr?url:'',qr,logo,title:fname});
+    const out=await R.build({manual:man,rows:man?rows.map(r=>[r[0],r[1],r[2],r[3],r[4],'','']):rows,fonts:window.RPF,shop:SHOP,date,filters:'All records',ver:rpVer(),url:qr?url:'',qr,logo,title:fname});
     const blob=new Blob([out.bytes],{type:'application/pdf'}),href=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=href;a.download=fname+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),60000);
     const r=await pub;
