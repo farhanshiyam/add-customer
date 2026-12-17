@@ -208,6 +208,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
       <div class="g" id="sourceBox" hidden><label for="sourceOther">Custom Source</label><input id="sourceOther"></div>
       <div class="g"><label for="due">Total Due Amount</label><input id="due" type="number" inputmode="numeric" min="0" step="1"></div>
       <div class="g"><label for="paid">Paid Amount</label><input id="paid" type="number" inputmode="numeric" min="0" step="1"></div>
+      <div class="g full" id="cntBox" hidden><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-weight:600"><input type="checkbox" id="cnt" style="width:18px;height:18px;margin-top:2px;flex:none"><span>Count as a real payment / new due<br><small style="font-weight:400;opacity:.75">Paid increase = Payment Received, due increase = Due Added. Leave unchecked when you are only correcting a mistake.</small></span></label></div>
       <div class="g full"><label for="note">Notes</label><textarea id="note" rows="2"></textarea></div>
       <div class="actions"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn" id="saveBtn">Save Customer</button></div>
     </div>
@@ -265,7 +266,7 @@ html[data-no~="save"] dialog #saveBtn{display:inline-block!important}
     'Set or forgot password':'পাসওয়ার্ড সেট করুন বা ভুলে গেছি','Back to sign in':'সাইন ইনে ফিরুন','Send reset link':'রিসেট লিংক পাঠান',
     'Add New Customer':'নতুন কাস্টমার যোগ করুন','Customer Name':'কাস্টমারের নাম','Phone Number':'ফোন নম্বর','Address':'ঠিকানা',
     '— Select —':'— বাছাই করুন —','Custom Address':'নিজের ঠিকানা','Source':'সোর্স','Custom Source':'নিজের সোর্স',
-    'Total Due Amount':'মোট বাকির পরিমাণ','Paid Amount':'পরিশোধিত পরিমাণ','Notes':'নোট','Cancel':'বাতিল','Save Customer':'কাস্টমার সংরক্ষণ করুন',
+    'Count as a real payment / new due':'আসল পেমেন্ট / নতুন বাকি হিসেবে গণনা করুন','Paid increase = Payment Received, due increase = Due Added. Leave unchecked when you are only correcting a mistake.':'Paid বাড়লে Payment Received, Due বাড়লে Due Added ধরা হবে। শুধু ভুল ঠিক করলে টিক দেবেন না।','Total Due Amount':'মোট বাকির পরিমাণ','Paid Amount':'পরিশোধিত পরিমাণ','Notes':'নোট','Cancel':'বাতিল','Save Customer':'কাস্টমার সংরক্ষণ করুন',
     'Search name, phone or address':'নাম, ফোন বা ঠিকানা খুঁজুন','Find a customer':'কাস্টমার খুঁজুন',
     'SL':'ক্রম','Status':'অবস্থা','Total Due':'মোট বাকি','Total Paid':'মোট পরিশোধ','Current Due':'বর্তমান বাকি','Actions':'অ্যাকশন',
     'Previous':'আগের','Next':'পরের','Download Backup (customers only)':'ব্যাকআপ ডাউনলোড (শুধু কাস্টমার)',
@@ -808,11 +809,18 @@ function apply(old,op,log){
   if(!old&&log)log.push(...c.transactionHistory.map(t=>({c,t})));
   (op.money||[]).forEach(m=>{
     if(c.transactionHistory.some(t=>t.ts===m.at&&t.device===DEV))return;
+    const pd0=+c.due||0,pp0=+c.paid||0;   /* due and paid before this edit */
     c.due=num((+c.due||0)+m.due);c.paid=num((+c.paid||0)+m.paid);
+    const nd=+c.due||0,np=+c.paid||0,cur=(d,p)=>Math.max(0,d-p);
     const ch=[['Due',m.due],['Paid',m.paid]].filter(x=>x[1]).map(([k,v])=>`${k} ${v>0?'increased':'decreased'} by ${Math.abs(v)}`).join(', ');
-    c.note=`[${stamp(m.at)}] Edited: ${ch} · by ${DEV}\n`+(c.note||'');
-    const t=entry(m.at,'Edit Adjustment',0,'Manual Edit: '+ch);
-    c.transactionHistory.unshift(t);if(log)log.push({c,t});
+    c.note=c.note||'';
+    const add=t=>{c.transactionHistory.unshift(t);if(log)log.push({c,t})};
+    /* "count as a real payment / new due": increases are recorded like a payment / due entry; decreases stay a plain edit */
+    if(m.cnt&&m.paid>0){add(entry(m.at,'Payment Received',m.paid,'Manual Edit: Paid increased by '+m.paid));c.note=`[${stamp(m.at)}] Payment Received: ${m.paid} · Manual Edit · by ${DEV}\n`+c.note}
+    if(m.cnt&&m.due>0){add(entry(m.at,'Due Added',m.due,'Manual Edit: Due increased by '+m.due));c.note=`[${stamp(m.at)}] Due Added: ${m.due} · Manual Edit · by ${DEV}\n`+c.note}
+    const rem=m.cnt?[m.due<0?'Due decreased by '+(-m.due):'',m.paid<0?'Paid decreased by '+(-m.paid):''].filter(Boolean).join(', '):ch;
+    if(rem)add(entry(m.at,'Edit Adjustment',cur(nd,np)-cur(m.cnt?Math.max(pd0,nd):pd0,m.cnt?Math.max(pp0,np):pp0),'Manual Edit: '+rem));
+    c.note=`[${stamp(m.at)}] Edited: ${ch} · by ${DEV}\n`+c.note;
   });
   c.transactionHistory=c.transactionHistory.slice(0,50);
   return c;
@@ -888,7 +896,7 @@ const gap=document.createElement('div');
 function edit(c){
   if(!can('edit'))return denied();
   draft=FORM.map(val);editId=c.id;orig=c;tsRefresh();
-  FORM.forEach(k=>fill(k,String(c[k]||'')));$('title').textContent='Edit Customer';$('note').readOnly=true;$('note').rows=5;
+  FORM.forEach(k=>fill(k,String(c[k]||'')));$('cntBox').hidden=false;$('title').textContent='Edit Customer';$('note').readOnly=true;$('note').rows=5;
   gap.style.height=form.offsetHeight+'px';gap.hidden=!form.offsetHeight;form.replaceWith(gap);$('dlg').append(form);const y=scrollY;$('dlg').showModal();$('dlg').focus({preventScroll:true});scrollTo(0,y);
 }
 /* Cancel / close / Delete Customer / tap outside: the card fades out like the main app's modal */
@@ -1186,7 +1194,7 @@ $('head').onclick=e=>{const k=e.target.dataset.s;if(!k)return;dir=k===sortBy?-di
 const form=$('f');
 function reset(){
   const wasEdit=editId!==null;
-  editId=null;form.reset();tsRefresh();$('note').readOnly=false;$('note').rows=2;$('title').textContent='Add New Customer';
+  editId=null;form.reset();$('cntBox').hidden=true;tsRefresh();$('note').readOnly=false;$('note').rows=2;$('title').textContent='Add New Customer';
   if(wasEdit){
     $('dlg').close();gap.replaceWith(form);
     draft.forEach((v,i)=>{if(v)fill(FORM[i],v)});
@@ -1269,7 +1277,7 @@ $('f').onsubmit=e=>{
   if(editId){
     delete data.note;   /* notes are read-only while editing */
     FIELDS.forEach(k=>{if(data[k]===String(orig[k]||'').trim())delete data[k]});   /* send only what changed */
-    if(moved)money.push({due:due-num(orig.due),paid:paid-num(orig.paid),at});
+    if(moved)money.push({due:due-num(orig.due),paid:paid-num(orig.paid),at,cnt:$('cnt').checked});
     if(!moved&&!Object.keys(data).length)return reset();
   }else{
     Object.assign(data,{due,paid});
