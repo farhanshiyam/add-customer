@@ -830,14 +830,35 @@ function apply(old,op,log){
 const TK='rgce_entry_txn';
 const TXN_URL="https://script.google.com/macros/s/AKfycbyjSmRW5d9oPxWij-aRYZvz_7_RATW6AN2TRp5FvvdCYg7AWdc5jHlEJ-NdMZwnNyhAOQ/exec";
 const txns=()=>JSON.parse(localStorage.getItem(TK)||'[]');
+/* Sheet sync history: every Google Sheet update / ledger send of this site is also written to the server (app_settings/sheet_sync_add, owner only) so the Admin panel can show when this site last updated each sheet. Entries are collected for 3 seconds and written together. */
+const SL={buf:[],t:null};
+function syncLog(kind,e){try{e.by=DEV;SL.buf.push({kind,e});clearTimeout(SL.t);SL.t=setTimeout(syncLogFlush,3000)}catch(x){}}
+async function syncLogFlush(){
+  const items=SL.buf.splice(0);if(!items.length||!auth.currentUser)return;
+  const m={customer:[],txn:[]};
+  items.forEach(({kind,e})=>{const a=m[kind],l=a[a.length-1];if(e.ok&&l&&l.ok){l.n=(l.n||0)+(e.n||0);l.at=e.at;l.items=(l.items||[]).concat(e.items||[]).slice(0,3)}else a.push(Object.assign({},e))});
+  try{
+    const r=doc(db,'app_settings','sheet_sync_add');
+    await runTransaction(db,async tx=>{
+      const sn=await tx.get(r),d=sn.exists()?sn.data():{},up={updatedAt:serverTimestamp()};
+      ['customer','txn'].forEach(k=>{if(!m[k].length)return;const keep=(Array.isArray(d[k])?d[k]:[]).filter(x=>!m[k].some(y=>y.at===x.at));up[k]=m[k].map(x=>JSON.parse(JSON.stringify(x))).reverse().concat(keep).slice(0,12)});
+      tx.set(r,up,{merge:true});
+    });
+  }catch(x){console.warn('sync-log',x)}
+}
 async function sendTxns(){
-  let r;
-  while((r=txns()[0])){
-    const res=await fetch(TXN_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'addTxn',spreadsheetId:"1ZqqRi3j32fdBdT8nQ35OnnFWYNMThfjM_nHB95BSBeQ",record:r,idToken:await auth.currentUser.getIdToken()})});
-    const j=await res.json();
-    if(!j.success)throw new Error(j.error||'Transaction sheet failed');
-    localStorage.setItem(TK,JSON.stringify(txns().filter(x=>x.TxnID!==r.TxnID)));
-  }
+  let r,sent=[],err=null;
+  try{
+    while((r=txns()[0])){
+      const res=await fetch(TXN_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'addTxn',spreadsheetId:"1ZqqRi3j32fdBdT8nQ35OnnFWYNMThfjM_nHB95BSBeQ",record:r,idToken:await auth.currentUser.getIdToken()})});
+      const j=await res.json();
+      if(!j.success)throw new Error(j.error||'Transaction sheet failed');
+      localStorage.setItem(TK,JSON.stringify(txns().filter(x=>x.TxnID!==r.TxnID)));
+      sent.push(r);
+    }
+  }catch(e){err=e}
+  if(sent.length)syncLog('txn',{ok:true,at:Date.now(),n:sent.length,items:sent.slice(0,3).map(x=>({c:x.CustomerName||'',t:x.Type||'',a:Number(x.Amount)||0}))});
+  if(err){syncLog('txn',{ok:false,at:Date.now(),msg:String(err.message||err).slice(0,140)});throw err}
 }
 const DD=['address','source'];
 const sync=k=>$(k+'Box').hidden=$(k).value!=='Other';
@@ -1253,8 +1274,9 @@ async function sheet(quiet){
     const res=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'updateSheet',spreadsheetId:SHEET_ID,sheetName:'Sheet1',data,idToken:await auth.currentUser.getIdToken()})});
     const j=await res.json();
     if(!j.success)throw new Error(j.error||'Sheet update failed');
+    syncLog('customer',{ok:true,at:Date.now(),n:data.length});
     localStorage.removeItem(SK);if(!quiet)say('Saved to server and Google Sheet');return true;
-  }catch(e){say('Saved to server. Sheet not updated: '+e.message,true);return false}
+  }catch(e){syncLog('customer',{ok:false,at:Date.now(),msg:String(e.message||e).slice(0,140)});say('Saved to server. Sheet not updated: '+e.message,true);return false}
 }
 
 $('name').oninput=e=>{const p=e.target.selectionStart;e.target.value=title(e.target.value);e.target.setSelectionRange(p,p)};
